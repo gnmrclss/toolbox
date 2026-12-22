@@ -1,0 +1,1044 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sistema di bordo Sun Odyssey 45</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: tavolo di carteggio — una colonna da 1120px; lo schema occupa tutta la larghezza, le sezioni scorrono sotto come fogli sul tavolo.
+   Colori presi dalle carte nautiche: bianco acque profonde, azzurro bassofondo, ocra terra, magenta rotta. */
+:root{
+  --bg:#F5F8F9;
+  --surface:#FFFFFF;
+  --ink:#0E2633;
+  --muted:#4E6876;
+  --rule:#CCDAE1;
+  --line:#7F98A4;
+  --shoal:#D7EAF3;
+  --land:#EFE6C9;
+  --alarm-bg:#F8E2DC;
+  --alarm:#B23A22;
+  --route:#A3176C;
+  --route-soft:#F6E3EE;
+  --ok:#2C7549;
+  --warn:#9A620F;
+  --font-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1418; --surface:#101D23; --ink:#DCE7EC; --muted:#93A9B3; --rule:#243A44; --line:#62808C;
+    --shoal:#11303D; --land:#2E2A19; --alarm-bg:#3A1D17; --alarm:#FF8166; --route:#F27FC8; --route-soft:#3A1A2E;
+    --ok:#6FD39A; --warn:#E9AC4E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1418; --surface:#101D23; --ink:#DCE7EC; --muted:#93A9B3; --rule:#243A44; --line:#62808C;
+  --shoal:#11303D; --land:#2E2A19; --alarm-bg:#3A1D17; --alarm:#FF8166; --route:#F27FC8; --route-soft:#3A1A2E;
+  --ok:#6FD39A; --warn:#E9AC4E; color-scheme:dark;
+}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 72px}
+a{color:var(--route)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+h1,h2,h3,h4{text-wrap:balance}
+p{margin:0}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);max-width:65ch;font-size:17px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:end;padding-bottom:24px}
+.hero h1{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:clamp(2.6rem,7.2vw,4.8rem);line-height:.92;letter-spacing:-.005em;text-transform:uppercase;margin:10px 0 18px}
+.hero h1 span{display:block;font-weight:500;color:var(--muted)}
+.hero .lede{font-size:18px;color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14.5px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:600}
+.readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.readout{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.readout .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.readout .v{font-family:var(--font-mono);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:500}
+.readout .v small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.readout .trend{font-family:var(--font-mono);font-size:12px;color:var(--warn)}
+.readout-cap{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:14.5px}
+.toc a{color:var(--ink);text-decoration:none;font-weight:500}
+.toc a:hover{color:var(--route)}
+
+.assume{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px;padding:14px 16px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+.assume p{flex:1 1 320px;min-width:0;font-size:15px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:999px;padding:3px;background:var(--bg);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:999px;font:500 14px/1.2 var(--font-body);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+section{padding-block:44px 8px}
+section > h2{font-family:var(--font-display);font-stretch:82%;font-weight:700;font-size:clamp(1.7rem,3.4vw,2.3rem);line-height:1.05;margin:6px 0 10px;letter-spacing:-.005em}
+
+/* Schema */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 14px}
+.chips button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 15px;font:500 14.5px/1.2 var(--font-body);cursor:pointer}
+.chips button:hover{border-color:var(--line)}
+.chips button[aria-pressed="true"]{border-color:var(--route);color:var(--route);box-shadow:inset 0 0 0 1px var(--route)}
+figure{margin:0}
+.dg-wrap{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:12px;overflow-x:auto}
+.dg-wrap svg{display:block;width:100%;height:auto;margin:0 auto}
+.dg-wrap svg.tall{max-width:460px}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:80ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid var(--rule);display:inline-block}
+.sw.ln{width:22px;height:0;border:0;border-top:2px solid var(--line);border-radius:0}
+.sw.ln.dash{border-top-style:dashed}
+.sw.ln.route{border-top-color:var(--route);border-top-width:2.5px}
+
+.dg text{font-family:var(--font-body);fill:var(--ink)}
+.dg .hd{font-family:var(--font-mono);letter-spacing:.12em;fill:var(--muted)}
+.dg .ft{font-family:var(--font-mono);fill:var(--muted)}
+.dg .node{cursor:pointer;outline:none;transition:opacity .25s}
+.dg .node rect{stroke:var(--rule);stroke-width:1.25;transition:stroke .2s}
+.dg .g-sensor rect{fill:var(--land)}
+.dg .g-power rect{fill:var(--surface)}
+.dg .g-screen rect{fill:var(--surface)}
+.dg .g-alarm rect{fill:var(--alarm-bg)}
+.dg .g-chip rect{fill:var(--surface)}
+.dg .brainnode rect{fill:var(--shoal);stroke:var(--rule)}
+.dg .node.dashed rect{stroke-dasharray:5 4;stroke:var(--line)}
+.dg .nt{font-weight:600}
+.dg .ns,.dg .cd{fill:var(--muted)}
+.dg .ctitle{font-family:var(--font-display);font-stretch:85%;font-weight:700}
+.dg .csub{font-family:var(--font-mono)}
+.dg .edge{transition:opacity .25s}
+.dg .edge path{fill:none;stroke:var(--line);stroke-width:1.5;transition:stroke .2s}
+.dg .edge.dashed path{stroke-dasharray:5 4}
+.dg .edge.pw path{stroke-width:2.5}
+.dg .edge text{fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.dg .edge text.in{stroke:var(--shoal)}
+.dg .mk{fill:var(--line)}
+.dg .mk-on{fill:var(--route)}
+.dg .edge.on path{stroke:var(--route);stroke-width:2.6}
+.dg .edge.on text{fill:var(--route);font-weight:600}
+.dg .edge.now path{stroke-dasharray:7 5;animation:flow .9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.dg .node.on rect{stroke:var(--route);stroke-width:2}
+.dg .node.now rect{stroke-width:3}
+.dg .node:hover rect{stroke:var(--ink)}
+.dg .node.sel rect{stroke:var(--ink);stroke-width:2.5}
+.dg .node:focus-visible rect{stroke:var(--route);stroke-width:3}
+.dg .dim{opacity:.2}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;margin-top:16px;align-items:start}
+.story,.detail{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px;min-width:0}
+.story-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.story-head h3{margin:0;font-family:var(--font-display);font-stretch:85%;font-weight:700;font-size:21px}
+.story .intro{color:var(--muted);font-size:14.5px;margin-bottom:12px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 14px;font:500 14px/1.2 var(--font-body);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+ol.steps button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;width:100%;text-align:left;background:transparent;border:0;border-left:2px solid var(--rule);padding:7px 10px;color:var(--muted);font:15px/1.45 var(--font-body);cursor:pointer;border-radius:0 6px 6px 0}
+ol.steps .n{font-family:var(--font-mono);font-size:13px;padding-top:2px}
+ol.steps .past button{color:var(--ink);border-left-color:var(--route)}
+ol.steps .now button{color:var(--ink);border-left-color:var(--route);background:var(--route-soft)}
+.detail h3{margin:6px 0 10px;font-size:21px;font-family:var(--font-display);font-stretch:85%;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.detail dl{margin:0;display:grid;gap:10px}
+.detail dt{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.detail dd{margin:2px 0 0}
+.detail dd.warn{color:var(--alarm)}
+
+.pill{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;font-weight:500;line-height:1.5}
+.t-base{color:var(--ink)}
+.t-consigliato{color:var(--ok)}
+.t-opzionale{color:var(--muted);border-style:dashed}
+.t-gratis{color:var(--ok)}
+.t-bordo{color:var(--muted)}
+
+/* Pezzi */
+.pgroup{margin-top:28px}
+.pgroup h3{font-size:13px;font-family:var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 12px}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card h4{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.card .plain{font-size:15px}
+.card .does{color:var(--muted);font-size:14.5px}
+.card .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:1px dashed var(--rule)}
+.price{font-family:var(--font-mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+.linkbtn{background:none;border:0;color:var(--route);font:500 13.5px/1.2 var(--font-body);cursor:pointer;padding:4px 0}
+
+/* Fasi */
+ol.phases{list-style:none;margin:28px 0 0;padding:0}
+.phase{display:grid;grid-template-columns:72px minmax(0,1fr);gap:20px;position:relative;padding-bottom:30px}
+.phase::before{content:"";position:absolute;left:35px;top:62px;bottom:6px;width:2px;background:var(--rule)}
+.phase:last-child::before{display:none}
+.ph-mark{text-align:center}
+.ph-lab{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ph-num{font-family:var(--font-display);font-stretch:72%;font-weight:800;font-size:46px;line-height:1}
+.ph-body{min-width:0}
+.ph-body h3{margin:4px 0 8px;font-family:var(--font-display);font-stretch:85%;font-weight:700;font-size:22px;line-height:1.15}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-size:13.5px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+.ph-body ul{margin:0;padding-left:1.15em;display:grid;gap:6px;max-width:72ch}
+.result{margin-top:12px;font-size:14.5px;color:var(--muted);max-width:72ch}
+.result strong{color:var(--ink);font-weight:600}
+.wrap[data-mode="st60"] .m-ng{display:none}
+.wrap[data-mode="ng"] .m-st60{display:none}
+
+/* Spesa */
+.shop{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;margin-top:20px}
+.sgroup + .sgroup{margin-top:22px}
+.sgroup h3{font-size:13px;font-family:var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 4px}
+.row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-bottom:1px solid var(--rule)}
+.row label{display:contents;cursor:pointer}
+.row input{width:18px;height:18px;accent-color:var(--route);margin:3px 0 0}
+.row .nm{font-weight:500}
+.row .nt{display:block;font-size:13.5px;color:var(--muted)}
+.row .pr{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:14.5px}
+.row .src{display:block;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.row.free .pr{color:var(--ok)}
+.totals{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 16px);background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px;display:grid;gap:12px}
+.tot-big{font-family:var(--font-display);font-stretch:78%;font-weight:800;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.tot-sub{font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums}
+.tot-split{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.tot-split div{display:flex;justify-content:space-between;gap:10px}
+.tot-split span:last-child{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets .btn{font-size:13px;padding:6px 11px}
+.fine{font-size:12.5px;color:var(--muted)}
+
+/* Offline, avvertenze, glossario */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.box{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px;min-width:0}
+.box h3{margin:0 0 10px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.box ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+ul.notes{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:12px;max-width:80ch}
+ul.notes li{padding-left:16px;border-left:2px solid var(--alarm)}
+ul.notes b{font-weight:600}
+dl.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px 28px;margin:20px 0 0}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+ul.src{margin:16px 0 0;padding-left:1.1em;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+
+@media (max-width: 860px){
+  .hero{grid-template-columns:1fr;gap:24px}
+  .stage{grid-template-columns:1fr}
+  .shop{grid-template-columns:1fr}
+  .totals{position:static}
+  .two{grid-template-columns:1fr}
+}
+@media (max-width: 520px){
+  .dg-wrap{padding:6px}
+  .phase{grid-template-columns:44px minmax(0,1fr);gap:14px}
+  .phase::before{left:21px;top:50px}
+  .ph-num{font-size:34px}
+  .readout .v{font-size:25px}
+}
+@media (prefers-reduced-motion: reduce){
+  .dg .edge.now path{animation:none;stroke-dasharray:none}
+  .dg .node,.dg .edge,.dg .node rect,.dg .edge path{transition:none}
+}
+</style>
+
+<div class="wrap" id="top" data-mode="st60">
+
+<header class="hero">
+  <div>
+    <p class="eyebrow">Progetto di bordo · Raspberry Pi · senza internet</p>
+    <h1>Sistema di bordo <span>Sun Odyssey 45</span></h1>
+    <p class="lede">Un piccolo computer ascolta strumenti e sensori, mostra tutto sul PC e sull'iPhone e suona quando qualcosa non va. In mare funziona senza internet.</p>
+    <div class="facts">
+      <span>Software: <b>0 €</b></span>
+      <span>Pezzi base + consigliati: <b id="fact-total">≈ 580 €</b></span>
+      <span>Internet in mare: <b>non serve</b></span>
+    </div>
+  </div>
+  <div>
+    <div class="readouts" aria-label="Esempio di cruscotto">
+      <div class="readout"><span class="k">Profondità</span><span class="v">8,4<small>m</small></span></div>
+      <div class="readout"><span class="k">Vento app.</span><span class="v">14<small>kn</small></span></div>
+      <div class="readout"><span class="k">Batterie servizi</span><span class="v">87<small>%</small></span></div>
+      <div class="readout"><span class="k">Pressione</span><span class="v">1013<small>hPa</small></span><span class="trend">−1,2 hPa in 3 h</span></div>
+    </div>
+    <p class="readout-cap">Esempio di quello che vedrai sul cruscotto, anche dall'iPhone.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sezioni">
+  <a href="#schema">Lo schema</a>
+  <a href="#pezzi">I pezzi</a>
+  <a href="#fasi">Cosa dobbiamo fare</a>
+  <a href="#spesa">Lista della spesa</a>
+  <a href="#offline">Senza internet</a>
+  <a href="#glossario">Parole che sentirai</a>
+</nav>
+
+<div class="assume">
+  <p>Questa pagina parte dagli <b>strumenti ST60 originali</b>, quelli montati di serie sui Sun Odyssey 45. Se sono stati sostituiti cambia solo un collegamento: scegli qui e la pagina si aggiorna.</p>
+  <div class="seg" role="group" aria-label="Strumenti a bordo">
+    <button type="button" id="mode-st60" data-mode="st60" aria-pressed="true">ST60 originali</button>
+    <button type="button" id="mode-ng" data-mode="ng" aria-pressed="false">Sostituiti (i50/i60/i70)</button>
+  </div>
+</div>
+
+<section id="schema">
+  <p class="eyebrow">Come funziona</p>
+  <h2>Lo schema</h2>
+  <p class="lede">A sinistra cosa misura, al centro il cervello, a destra dove vedi i dati e chi ti avvisa. Tocca un pezzo per sapere cos'è, oppure scegli una situazione per seguire il percorso dei dati.</p>
+
+  <div class="chips" id="scen-chips" role="group" aria-label="Situazioni"></div>
+
+  <figure>
+    <div class="dg-wrap" id="dg-wrap"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw" style="background:var(--land)"></i>Cosa misura</span>
+      <span><i class="sw" style="background:var(--shoal)"></i>Il cervello</span>
+      <span><i class="sw" style="background:var(--surface)"></i>Schermi</span>
+      <span><i class="sw" style="background:var(--alarm-bg)"></i>Allarmi</span>
+      <span><i class="sw ln dash"></i>Opzionale</span>
+      <span><i class="sw ln route"></i>Percorso della situazione scelta</span>
+    </div>
+    <figcaption>Tutti i dati passano dal centralino Signal K sul Raspberry Pi. L'unica eccezione è il buzzer della sentina: è collegato direttamente al galleggiante, quindi suona anche a Pi spento.</figcaption>
+  </figure>
+
+  <div class="stage">
+    <div class="story" id="story" aria-live="polite"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="pezzi">
+  <p class="eyebrow">Uno per uno</p>
+  <h2>I pezzi</h2>
+  <p class="lede">Cosa c'è già a bordo, cosa si compra e cosa si installa gratis. Ogni pezzo spiegato come lo spiegheresti al pontile.</p>
+  <div id="pieces"></div>
+</section>
+
+<section id="fasi">
+  <p class="eyebrow">Il lavoro, in ordine</p>
+  <h2>Cosa dobbiamo fare</h2>
+  <p class="lede">Sei fasi. Le prime due si fanno a casa, così in barca si arriva con un sistema già funzionante. I tempi sono indicativi.</p>
+  <ol class="phases">
+    <li class="phase">
+      <div class="ph-mark"><div class="ph-lab">Fase</div><div class="ph-num">1</div></div>
+      <div class="ph-body">
+        <h3>Sopralluogo in barca</h3>
+        <div class="meta"><span>Tempo: <b>mezza giornata</b></span><span>Difficoltà: <b>facile</b></span></div>
+        <ul>
+          <li><span class="m-st60">Guarda dietro uno strumento ST60: il cavo SeaTalk1 ha tre fili, rosso (+12V), giallo (dati) e calza (massa). Fai una foto.</span><span class="m-ng">Guarda dietro gli strumenti: SeaTalkNG ha cavi con connettori a scatto colorati e una dorsale con terminali alle estremità. Fai una foto.</span></li>
+          <li>Scegli il posto del Pi: asciutto, vicino al quadro elettrico, lontano da sentina e spruzzi.</li>
+          <li>Trova un'alimentazione 12V che si possa spegnere, con un interruttore o un magnetotermico dedicato.</li>
+          <li>Controlla se a bordo c'è già un AIS: spesso è dentro il VHF o il plotter.</li>
+          <li>Guarda il percorso dei cavi verso batterie servizi e sentina.</li>
+        </ul>
+        <p class="result"><strong>Alla fine:</strong> foto degli strumenti e del quadro. Con quelle si conferma la lista della spesa.</p>
+      </div>
+    </li>
+    <li class="phase">
+      <div class="ph-mark"><div class="ph-lab">Fase</div><div class="ph-num">2</div></div>
+      <div class="ph-body">
+        <h3>Montaggio sul tavolo di casa</h3>
+        <div class="meta"><span>Tempo: <b>un weekend</b></span><span>Difficoltà: <b>media</b></span></div>
+        <ul>
+          <li>Monta Pi, disco e MacArthur HAT: si innestano uno sull'altro. Metti la batteria dell'orologio, così l'ora resta giusta anche senza internet.</li>
+          <li>Scrivi l'immagine di OpenPlotter sul disco e accendi il Pi con un normale alimentatore.</li>
+          <li>Attiva il Wi-Fi di bordo e Signal K. Collega il barometro e controlla che i valori compaiano sul cruscotto KIP.</li>
+          <li>Sul PC Windows installa OpenCPN, compra le carte o-charts Italia e caricale.</li>
+          <li>Sull'iPhone installa WilhelmSK e collegalo al Wi-Fi del Pi.</li>
+        </ul>
+        <p class="result"><strong>Alla fine:</strong> il sistema gira a casa, con dati veri dal barometro e di prova per il resto.</p>
+      </div>
+    </li>
+    <li class="phase">
+      <div class="ph-mark"><div class="ph-lab">Fase</div><div class="ph-num">3</div></div>
+      <div class="ph-body">
+        <h3>Installazione a bordo</h3>
+        <div class="meta"><span>Tempo: <b>una giornata</b></span><span>Difficoltà: <b>richiede attenzione</b></span></div>
+        <ul>
+          <li>Fissa il Pi nella scatola stagna e alimentalo dal 12V attraverso il modulo del HAT, con fusibile e interruttore.</li>
+          <li><b>Collega prima la massa</b>, poi tutto il resto: la scheda non è isolata.</li>
+          <li><span class="m-st60">Porta il filo giallo del SeaTalk1 e la massa all'ingresso SeaTalk1 del HAT. Il Pi ascolta soltanto: gli strumenti non si accorgono di niente.</span><span class="m-ng">Collega la dorsale SeaTalkNG all'ingresso NMEA 2000 del HAT con un cavo adattatore.</span></li>
+          <li>In Signal K controlla che arrivino vento, profondità, velocità e posizione, e che i numeri siano uguali ai display Raymarine.</li>
+          <li>Collega il PC al Wi-Fi del Pi (o con un cavo di rete) e guarda la barca sulla carta in OpenCPN.</li>
+        </ul>
+        <p class="result"><strong>Alla fine:</strong> sul PC vedi la barca sulla carta con i dati veri degli strumenti.</p>
+      </div>
+    </li>
+    <li class="phase">
+      <div class="ph-mark"><div class="ph-lab">Fase</div><div class="ph-num">4</div></div>
+      <div class="ph-body">
+        <h3>Sensori</h3>
+        <div class="meta"><span>Tempo: <b>un weekend</b></span><span>Difficoltà: <b>media</b></span></div>
+        <ul>
+          <li><b>Batterie:</b> monta lo SmartShunt sul negativo delle batterie servizi (tutto il negativo deve passare da lì) e collegalo al Pi con il cavo VE.Direct–USB. Capacità e tipo di batteria si impostano dall'app Victron.</li>
+          <li><b>Barometro:</b> fissalo in un punto asciutto e ventilato, lontano da fornelli e motore.</li>
+          <li><b>Sentina:</b> monta il galleggiante poco sopra il livello normale dell'acqua. Il buzzer va collegato al 12V attraverso il galleggiante; lo stesso contatto arriva al HAT tramite l'optoaccoppiatore.</li>
+          <li><b>Cassa e sirena:</b> cassa USB al Pi, sirena 12V a un relè comandato dal Pi.</li>
+          <li><b>AIS</b>, se lo prendete: dAISy HAT sopra il Pi e un'antenna AIS dedicata in alto, sul pulpito di poppa o in testa d'albero.</li>
+        </ul>
+        <p class="result"><strong>Alla fine:</strong> ogni sensore compare sul cruscotto KIP e sull'iPhone.</p>
+      </div>
+    </li>
+    <li class="phase">
+      <div class="ph-mark"><div class="ph-lab">Fase</div><div class="ph-num">5</div></div>
+      <div class="ph-body">
+        <h3>Regole e allarmi</h3>
+        <div class="meta"><span>Tempo: <b>una o due serate</b></span><span>Difficoltà: <b>media</b>, le regole le prepariamo noi</span></div>
+        <ul>
+          <li>Importa in Node-RED le regole pronte: acqua in sentina, batteria sotto soglia, pressione in calo rapido, qualsiasi allarme → sirena.</li>
+          <li>Attiva l'allarme àncora di Signal K.</li>
+          <li>Installa il plugin che legge gli allarmi a voce dalla cassa.</li>
+          <li>Attiva le notifiche di WilhelmSK sul Wi-Fi di bordo.</li>
+          <li>Decidi le soglie insieme: carica minima, calo di pressione, raggio dell'àncora.</li>
+        </ul>
+        <p class="result"><strong>Alla fine:</strong> ogni allarme ha una regola, una voce e una notifica.</p>
+      </div>
+    </li>
+    <li class="phase">
+      <div class="ph-mark"><div class="ph-lab">Fase</div><div class="ph-num">6</div></div>
+      <div class="ph-body">
+        <h3>Collaudo</h3>
+        <div class="meta"><span>Tempo: <b>un'uscita in barca</b></span><span>Difficoltà: <b>facile</b></span></div>
+        <ul>
+          <li>Solleva a mano il galleggiante: prima il buzzer, poi sirena, voce e notifica sull'iPhone.</li>
+          <li>Metti l'iPhone in modalità aereo con solo il Wi-Fi acceso: le notifiche devono arrivare lo stesso.</li>
+          <li>Prova l'àncora con un raggio piccolo e spostati a motore.</li>
+          <li>Spegni l'interruttore del Pi: deve spegnersi da solo in modo pulito, e il buzzer della sentina deve continuare a funzionare.</li>
+          <li>In navigazione confronta i numeri del cruscotto con i display Raymarine.</li>
+        </ul>
+        <p class="result"><strong>Alla fine:</strong> sistema pronto. Da qui si aggiunge solo quello che serve.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<section id="spesa">
+  <p class="eyebrow">Quanto costa</p>
+  <h2>Lista della spesa</h2>
+  <p class="lede">Spunta o togli i pezzi e il totale si aggiorna. Dove c'è scritto "stima" il prezzo è tipico e va verificato al momento dell'acquisto.</p>
+  <div class="shop">
+    <div id="shop-list">
+      <div class="sgroup">
+        <h3>Base: senza questi non parte</h3>
+        <div class="row"><input type="checkbox" id="s-pi" data-tier="base" data-price="130" checked><label for="s-pi"><span><span class="nm">Raspberry Pi 5 (8 GB)</span><span class="nt">anche il 4 GB basta</span></span><span class="pr">130 €<span class="src">prezzo RS</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-disk" data-tier="base" data-price="30" checked><label for="s-disk"><span><span class="nm">Disco SSD o chiavetta USB di qualità</span><span class="nt">al posto della microSD</span></span><span class="pr">30 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-rtc" data-tier="base" data-price="5" checked><label for="s-rtc"><span><span class="nm">Batteria orologio (RTC) per Pi 5</span><span class="nt">l'ora resta giusta senza internet</span></span><span class="pr">5 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-hat" data-tier="base" data-price="76" checked><label for="s-hat"><span><span class="nm">MacArthur HAT</span><span class="nt">62 € + IVA</span></span><span class="pr">76 €<span class="src">prezzo shop</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-mod" data-tier="base" data-price="25" checked><label for="s-mod"><span><span class="nm">Modulo di alimentazione per il HAT</span><span class="nt">accensione e spegnimento puliti</span></span><span class="pr">25 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-cab" data-tier="base" data-price="40" checked><label for="s-cab"><span><span class="nm">Cavi, fusibile, interruttore, scatola stagna</span></span><span class="pr">40 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-baro" data-tier="base" data-price="10" checked><label for="s-baro"><span><span class="nm">Barometro BME280</span></span><span class="pr">10 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-bilge" data-tier="base" data-price="25" checked><label for="s-bilge"><span><span class="nm">Galleggiante, buzzer 12V, optoaccoppiatore</span></span><span class="pr">25 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-spk" data-tier="base" data-price="35" checked><label for="s-spk"><span><span class="nm">Cassa USB, sirena 12V e relè</span><span class="nt">il Pi 5 non ha l'uscita jack</span></span><span class="pr">35 €<span class="src">stima</span></span></label></div>
+        <div class="row free"><span></span><span><span class="nm">Software</span><span class="nt">OpenPlotter, Signal K, Node-RED, KIP, OpenCPN, XyGrib</span></span><span class="pr">0 €</span></div>
+      </div>
+      <div class="sgroup">
+        <h3>Consigliati: fanno la differenza</h3>
+        <div class="row"><input type="checkbox" id="s-shunt" data-tier="consigliato" data-price="130" checked><label for="s-shunt"><span><span class="nm">Victron SmartShunt 500A</span><span class="nt">carica vera in percentuale</span></span><span class="pr">130 €<span class="src">prezzo shop</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-ved" data-tier="consigliato" data-price="30" checked><label for="s-ved"><span><span class="nm">Cavo Victron VE.Direct–USB</span></span><span class="pr">30 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-och" data-tier="consigliato" data-price="22" checked><label for="s-och"><span><span class="nm">Carte o-charts Italia 2026</span><span class="nt">18 € + IVA, valide su 5 installazioni</span></span><span class="pr">22 €<span class="src">prezzo shop</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-wsk" data-tier="consigliato" data-price="20" checked><label for="s-wsk"><span><span class="nm">App WilhelmSK per iPhone</span><span class="nt">una tantum</span></span><span class="pr">20 €<span class="src">≈ 19,99 $</span></span></label></div>
+      </div>
+      <div class="sgroup">
+        <h3>Opzionali</h3>
+        <div class="row"><input type="checkbox" id="s-ais" data-tier="opzionale" data-price="79"><label for="s-ais"><span><span class="nm">Ricevitore AIS dAISy HAT</span><span class="nt">65 € + IVA, solo se a bordo non c'è già l'AIS</span></span><span class="pr">79 €<span class="src">prezzo shop</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-ant" data-tier="opzionale" data-price="40"><label for="s-ant"><span><span class="nm">Antenna AIS dedicata</span></span><span class="pr">40 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-4g" data-tier="opzionale" data-price="70" data-year="60"><label for="s-4g"><span><span class="nm">Router 4G</span><span class="nt">+ SIM dati ≈ 5 € al mese</span></span><span class="pr">70 €<span class="src">stima</span></span></label></div>
+        <div class="row"><input type="checkbox" id="s-nav" data-tier="opzionale" data-price="0" data-year="50"><label for="s-nav"><span><span class="nm">Abbonamento Navionics</span><span class="nt">fondali molto dettagliati</span></span><span class="pr">50 €/anno<span class="src">indicativo</span></span></label></div>
+      </div>
+    </div>
+    <aside class="totals" aria-live="polite">
+      <div>
+        <p class="eyebrow">Totale una tantum</p>
+        <p class="tot-big" id="tot-once">578 €</p>
+        <p class="tot-sub" id="tot-year">+ 0 € all'anno</p>
+      </div>
+      <div class="tot-split">
+        <div><span>Base</span><span id="tot-base">376 €</span></div>
+        <div><span>Consigliati</span><span id="tot-cons">202 €</span></div>
+        <div><span>Opzionali</span><span id="tot-opt">0 €</span></div>
+      </div>
+      <div class="presets">
+        <button type="button" class="btn ghost" data-preset="base">Solo base</button>
+        <button type="button" class="btn ghost" data-preset="cons">Base + consigliati</button>
+        <button type="button" class="btn ghost" data-preset="all">Tutto</button>
+      </div>
+      <p class="fine">Prezzi indicativi di ottobre 2026, IVA inclusa dove indicato.</p>
+    </aside>
+  </div>
+</section>
+
+<section id="offline">
+  <p class="eyebrow">Il requisito di partenza</p>
+  <h2>Senza internet</h2>
+  <p class="lede">Il Pi crea un Wi-Fi tutto suo: PC e iPhone si collegano a quello, non a internet. In mare il sistema è completo.</p>
+  <div class="two">
+    <div class="box">
+      <h3><i class="dot ok"></i>Funziona in mare, senza connessione</h3>
+      <ul>
+        <li>Tutti i dati di bordo su PC, iPhone e browser</li>
+        <li>Carte nautiche, rotte e posizione in OpenCPN</li>
+        <li>Allarmi: buzzer, sirena, voce e notifiche sull'iPhone</li>
+        <li>Navi AIS e allarme di collisione</li>
+        <li>Storico della pressione e delle batterie</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3><i class="dot warn"></i>Serve una connessione, in porto o a casa</h3>
+      <ul>
+        <li>Ricevere gli allarmi quando nessuno è a bordo (router 4G)</li>
+        <li>Scaricare le previsioni meteo GRIB prima di partire</li>
+        <li>Aggiornare carte e software, una o due volte l'anno</li>
+      </ul>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><b>Il plotter Raymarine resta lo strumento principale.</b> Il Pi è un aiuto in più, non un sostituto.</li>
+    <li><b>Il Pi ascolta ma non comanda.</b> <span class="m-st60">Con il SeaTalk1 riceve i dati ma non può dare ordini al pilota automatico.</span><span class="m-ng">Anche potendo trasmettere su NMEA 2000, lo lasciamo solo in ascolto.</span></li>
+    <li><b>Prima la massa, poi il resto.</b> La scheda non è isolata: Pi e strumenti devono avere la stessa massa.</li>
+    <li><b>Il telefono non è l'unico allarme.</b> Il telefono può silenziare le notifiche; la sirena no.</li>
+    <li><b>Il PC può restare spento.</b> Dati e allarmi stanno sul Pi, che consuma pochi watt.</li>
+  </ul>
+</section>
+
+<section id="glossario">
+  <p class="eyebrow">Per orientarsi</p>
+  <h2>Parole che sentirai</h2>
+  <dl class="gloss">
+    <div><dt>SeaTalk1</dt><dd>La lingua dei Raymarine di quegli anni, come gli ST60. Un solo filo per i dati.</dd></div>
+    <div><dt>SeaTalkNG / NMEA 2000</dt><dd>La lingua degli strumenti più recenti: una dorsale con connettori a scatto.</dd></div>
+    <div><dt>NMEA 0183</dt><dd>Lo standard più vecchio e diffuso. GPS, VHF e AIS spesso parlano questo.</dd></div>
+    <div><dt>Signal K</dt><dd>Uno standard aperto e gratuito che mette tutti i dati di bordo in un'unica lingua, leggibile via Wi-Fi.</dd></div>
+    <div><dt>AIS</dt><dd>Il sistema radio con cui le navi trasmettono nome, posizione, rotta e velocità.</dd></div>
+    <div><dt>CPA</dt><dd>Il punto di massimo avvicinamento: quanto passerà vicina un'altra nave se nessuno cambia rotta.</dd></div>
+    <div><dt>Carta vettoriale (ENC)</dt><dd>Una carta fatta di dati, non di immagini: zoomi senza perdere dettaglio e puoi interrogare batimetriche e scandagli.</dd></div>
+    <div><dt>GRIB</dt><dd>File di previsioni meteo (vento, pressione, onda) da scaricare prima e consultare offline.</dd></div>
+    <div><dt>I2C</dt><dd>Un piccolo collegamento a 4 fili per sensori come il barometro.</dd></div>
+    <div><dt>GPIO</dt><dd>I piedini del Raspberry Pi per leggere contatti e comandare relè.</dd></div>
+    <div><dt>Relè</dt><dd>Un interruttore comandato elettricamente. Il Pi lo usa per accendere la sirena a 12V.</dd></div>
+    <div><dt>Optoaccoppiatore</dt><dd>Un componente che passa un segnale da un circuito all'altro con la luce, senza collegarli elettricamente.</dd></div>
+    <div><dt>Shunt</dt><dd>Una resistenza di precisione sul cavo della batteria che permette di misurare la corrente.</dd></div>
+    <div><dt>Headless</dt><dd>Un computer che lavora senza schermo né tastiera: lo usi da un altro dispositivo.</dd></div>
+  </dl>
+</section>
+
+<section id="fonti">
+  <p class="eyebrow">Da dove vengono i dati</p>
+  <h2>Fonti</h2>
+  <ul class="src">
+    <li><a href="https://openplotter.readthedocs.io/latest/getting_started/what_do_you_need.html" target="_blank" rel="noopener">OpenPlotter, hardware consigliato</a></li>
+    <li><a href="https://shop.openmarine.net/home/23-macarthur-hat.html" target="_blank" rel="noopener">MacArthur HAT, shop OpenMarine</a> e <a href="https://macarthur-hat-documentation.readthedocs.io/en/latest/power.html" target="_blank" rel="noopener">modulo di alimentazione</a></li>
+    <li><a href="https://shop.openmarine.net/home/14-daisy-hat-ais-receiver.html" target="_blank" rel="noopener">dAISy HAT, shop OpenMarine</a></li>
+    <li><a href="https://o-charts.org/shop/en/oesenc/90-it.html" target="_blank" rel="noopener">o-charts, Italy 2026</a></li>
+    <li><a href="https://www.wattuneed.com/en/made-in-europa/25348-victron-energy-smartshunt-500a-50mv-intelligent-battery-monitor-0768563817632.html" target="_blank" rel="noopener">Victron SmartShunt 500A</a></li>
+    <li><a href="https://it.rs-online.com/web/p/raspberry-pi/0219255" target="_blank" rel="noopener">Raspberry Pi 5 8 GB, RS Italia</a></li>
+    <li><a href="https://apps.apple.com/app/id1150499484" target="_blank" rel="noopener">WilhelmSK, App Store</a></li>
+    <li><a href="https://demo.signalk.org/documentation/Guides/Anchor_Alarm.html" target="_blank" rel="noopener">Signal K, allarme àncora e notifiche iPhone</a></li>
+    <li><a href="https://classic.yarnpkg.com/en/package/signalk-notification-player" target="_blank" rel="noopener">Plugin per gli allarmi a voce</a> e <a href="https://classic.yarnpkg.com/en/package/@mxtommy/kip" target="_blank" rel="noopener">cruscotto KIP</a></li>
+    <li><a href="https://apps.apple.com/pt/app/id744920098" target="_blank" rel="noopener">Navionics Boating, App Store</a></li>
+    <li><a href="https://github.com/norton120/svdefiant/wiki/Nav" target="_blank" rel="noopener">Esempio reale: Pi 5 con MacArthur HAT su una barca a vela</a></li>
+  </ul>
+  <footer>Prezzi e versioni verificati a ottobre 2026. Il Raspberry Pi integra il plotter Raymarine, non lo sostituisce.</footer>
+</section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem("so45:" + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem("so45:" + k, JSON.stringify(v)); } catch(e){} }
+  };
+  var mode = store.get("mode", "st60");
+  if (mode !== "st60" && mode !== "ng") mode = "st60";
+  function M(a, b){ return mode === "st60" ? a : b; }
+  function val(x){ return typeof x === "function" ? x() : x; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Pezzi ---------- */
+  var PIECES = {
+    st60: { group:"board", tier:"bordo", price:"già a bordo", node:"st60",
+      name: function(){ return M("Strumenti Raymarine ST60", "Strumenti Raymarine i50 / i60 / i70"); },
+      plain: function(){ return M("Gli strumenti che ci sono già: vento, profondità, velocità e, dal plotter, la posizione. Parlano SeaTalk1, la lingua dei Raymarine di quegli anni.", "Gli strumenti più recenti: vento, profondità, velocità e posizione. Parlano SeaTalkNG, che è NMEA 2000 con connettori Raymarine."); },
+      does: "Restano esattamente come sono, con i loro display. Il Pi si limita ad ascoltarli.",
+      link: function(){ return M("Un solo filo dati (il giallo) più la massa, verso l'ingresso SeaTalk1 del MacArthur HAT.", "Un cavo adattatore dalla dorsale SeaTalkNG all'ingresso NMEA 2000 del MacArthur HAT."); },
+      note: function(){ return M("Con il SeaTalk1 il Pi può solo ascoltare: non può comandare il pilota automatico.", null); } },
+    pcw: { group:"board", tier:"bordo", price:"già a bordo", node:"pc", name:"PC Windows di bordo",
+      plain:"Lo schermo grande per il carteggio.",
+      does:"Ci gira OpenCPN con le carte o-charts. Non serve tenerlo acceso per gli allarmi: quelli stanno sul Pi.",
+      link:"Si collega al Wi-Fi del Pi, oppure con un cavo di rete." },
+    iphone: { group:"board", tier:"bordo", price:"già a bordo", node:"iphone", name:"iPhone",
+      plain:"Il telefono che è sempre in tasca.",
+      does:"Con WilhelmSK diventa cruscotto e cercapersone di bordo. Con KIP nel browser vede gli stessi dati senza installare nulla.",
+      link:"Wi-Fi di bordo creato dal Pi. Non serve internet." },
+    power: { group:"board", tier:"bordo", price:"già a bordo", node:"power", name:"12V di bordo",
+      plain:"La batteria servizi.",
+      does:"Alimenta il Pi attraverso fusibile e interruttore. Il Pi consuma pochi watt, quindi può restare acceso in rada.",
+      link:"Al connettore 12V del MacArthur HAT, con il modulo di alimentazione montato." },
+
+    pi: { group:"hw", tier:"base", price:"≈ 130 €", node:"pi", name:"Raspberry Pi 5",
+      plain:"Un computer grande come un mazzo di carte. Consuma pochissimo, quindi può restare acceso sempre.",
+      does:"Fa girare tutto il software di bordo. Sta in una scatola vicino al quadro, senza schermo: lo usi dal PC o dall'iPhone.",
+      link:"Si alimenta dal 12V attraverso il MacArthur HAT." },
+    disk: { group:"hw", tier:"base", price:"≈ 30 €", name:"Disco SSD o chiavetta USB",
+      plain:"Il disco del computer, dove stanno sistema e dati.",
+      does:"Sostituisce la microSD, che in barca tende a rovinarsi con i cali di corrente." },
+    hat: { group:"hw", tier:"base", price:"≈ 76 € + modulo ≈ 25 €", node:"hat", name:"MacArthur HAT",
+      plain:"L'interprete: una schedina che si innesta sopra il Pi e capisce le lingue degli strumenti di bordo.",
+      does:"Riceve SeaTalk1, NMEA 0183 e NMEA 2000 e ha ingressi per sensori e contatti. Con il modulo di alimentazione accende il Pi quando giri l'interruttore e lo spegne in modo pulito quando lo togli.",
+      note:"Non è isolata: prima di qualsiasi altro filo va collegata la massa, la stessa degli strumenti." },
+    shunt: { group:"hw", tier:"consigliato", price:"≈ 130 € + cavo ≈ 30 €", node:"shunt", name:"Victron SmartShunt 500A",
+      plain:"Il contalitri delle batterie: conta quanta corrente entra ed esce.",
+      does:"Calcola la carica vera in percentuale e il tempo rimanente, non solo i volt.",
+      link:"Cavo VE.Direct–USB verso il Pi.",
+      note:"Va sul negativo delle batterie servizi: tutto il negativo deve passare da lì, altrimenti i conti non tornano." },
+    baro: { group:"hw", tier:"base", price:"≈ 10 €", node:"baro", name:"Barometro BME280",
+      plain:"Un barometro digitale grande come un francobollo.",
+      does:"Misura pressione, temperatura e umidità. Il dato prezioso è come cambia la pressione nelle ultime ore.",
+      link:"Quattro fili verso l'ingresso I2C del HAT." },
+    bilge: { group:"hw", tier:"base", price:"≈ 25 €", node:"bilge", name:"Galleggiante e buzzer sentina",
+      plain:"Un interruttore che si chiude quando l'acqua lo solleva, più un cicalino a 12V.",
+      does:"Il buzzer è alimentato direttamente attraverso il galleggiante: suona anche se il Pi è spento.",
+      link:"Lo stesso contatto arriva al HAT attraverso un optoaccoppiatore, che separa i 12V della barca dai 3,3V del Pi." },
+    speaker: { group:"hw", tier:"base", price:"≈ 35 €", node:"speaker", name:"Cassa USB e sirena 12V",
+      plain:"La voce e la sirena del sistema.",
+      does:"La cassa legge gli allarmi a voce. La sirena, accesa da un relè comandato dal Pi, è quella che ti sveglia di notte.",
+      note:"Il Pi 5 non ha l'uscita audio jack: serve una cassa USB o una piccola scheda audio USB." },
+    daisy: { group:"hw", tier:"opzionale", price:"≈ 79 € + antenna ≈ 40 €", node:"ais", name:"Ricevitore AIS dAISy HAT",
+      plain:"Una radio che ascolta i messaggi che le navi trasmettono su posizione, rotta e velocità.",
+      does:"Fa vedere le navi intorno su PC e iPhone e permette l'allarme di collisione. Serve solo se a bordo non c'è già un AIS.",
+      link:"Si innesta sopra il Pi; antenna AIS dedicata in alto." },
+    router: { group:"hw", tier:"opzionale", price:"≈ 70 € + SIM", node:"router", name:"Router 4G",
+      plain:"Una chiavetta internet per la barca.",
+      does:"In mare non serve. In porto fa arrivare a casa gli allarmi di sentina e batteria, cioè quando la barca è sola." },
+    cables: { group:"hw", tier:"base", price:"≈ 40 €", node:"power", name:"Cavi, fusibile, interruttore, scatola",
+      plain:"La parte noiosa che fa funzionare tutto per anni.",
+      does:"Fusibile sul 12V, interruttore per il Pi, scatola stagna contro umidità e salsedine, capicorda e guaine." },
+
+    openplotter: { group:"sw", tier:"gratis", price:"0 €", node:"pi", name:"OpenPlotter",
+      plain:"Il sistema operativo del Pi, pensato apposta per le barche.",
+      does:"Si scrive sul disco come immagine pronta e permette di configurare porte, sensori e Wi-Fi con pochi clic." },
+    sk: { group:"sw", tier:"gratis", price:"0 €", node:"sk", name:"Signal K",
+      plain:"Il centralino: tutti i dati di bordo arrivano qui e vengono messi in un'unica lingua.",
+      does:"PC, iPhone e browser leggono i dati da qui via Wi-Fi. Gestisce anche gli allarmi, compreso quello dell'àncora." },
+    nr: { group:"sw", tier:"gratis", price:"0 €", node:"nr", name:"Node-RED",
+      plain:"Le regole “se succede questo, allora fai quello”, disegnate a blocchi.",
+      does:"Galleggiante chiuso → sirena e notifica. Batteria sotto il 50% → avviso a voce. Pressione in calo rapido → avviso. Le regole le prepariamo noi." },
+    kip: { group:"sw", tier:"gratis", price:"0 €", node:"kip", name:"Cruscotto KIP",
+      plain:"Il cruscotto: lancette e numeri di vento, profondità, batteria, barometro.",
+      does:"Si apre nel browser di qualsiasi dispositivo collegato al Wi-Fi di bordo, anche sull'iPhone, e mostra gli allarmi." },
+    opencpn: { group:"sw", tier:"gratis", price:"0 €", node:"pc", name:"OpenCPN",
+      plain:"Il carteggio elettronico.",
+      does:"Sul PC Windows mostra la barca sulla carta nautica, le rotte e le navi AIS, con allarme di collisione. Legge i dati dal Pi." },
+    xygrib: { group:"sw", tier:"gratis", price:"0 €", name:"XyGrib",
+      plain:"Le previsioni meteo in formato GRIB.",
+      does:"Le scarichi in porto e le consulti in navigazione senza connessione." },
+
+    ocharts: { group:"paid", tier:"consigliato", price:"≈ 22 €", node:"pc", name:"Carte o-charts Italia 2026",
+      plain:"Le carte nautiche ufficiali, in formato vettoriale.",
+      does:"Batimetriche, scandagli, boe, fanali e pericoli: più zoomi, più dettagli vedi. Si caricano in OpenCPN e valgono su 5 installazioni." },
+    wilhelm: { group:"paid", tier:"consigliato", price:"≈ 20 € una tantum", node:"iphone", name:"WilhelmSK",
+      plain:"L'app che trasforma l'iPhone nel display di bordo.",
+      does:"Cruscotti, navi AIS, allarme àncora e notifiche anche a schermo spento, sul Wi-Fi di bordo senza internet." },
+    navionics: { group:"paid", tier:"opzionale", price:"≈ 50 €/anno", name:"Navionics Boating",
+      plain:"Carte con fondali molto dettagliati, raccolti anche dagli utenti.",
+      does:"Utile per scegliere dove ancorare. Non sostituisce le carte ufficiali." }
+  };
+  var TIER_LABEL = { base:"base", consigliato:"consigliato", opzionale:"opzionale", gratis:"gratis", bordo:"a bordo" };
+  var GROUPS = [["board","Già a bordo"],["hw","Da comprare"],["sw","Software gratuito"],["paid","App e carte a pagamento"]];
+
+  /* ---------- Nodi dello schema ---------- */
+  var NODES = [
+    { id:"st60", piece:"st60", g:"sensor", title:function(){ return M("Strumenti Raymarine ST60","Strumenti Raymarine i70"); }, sub:"vento, fondale, velocità, GPS" },
+    { id:"shunt", piece:"shunt", g:"sensor", title:"Batterie servizi", sub:"Victron SmartShunt" },
+    { id:"baro", piece:"baro", g:"sensor", title:"Barometro", sub:"sensore BME280" },
+    { id:"bilge", piece:"bilge", g:"sensor", title:"Sentina", sub:"galleggiante" },
+    { id:"ais", piece:"daisy", g:"sensor", title:"Navi intorno (AIS)", sub:"dAISy, se non c'è già", dashed:true },
+    { id:"power", piece:"power", g:"power", title:"12V di bordo", sub:"fusibile + interruttore" },
+    { id:"hat", piece:"hat", g:"chip", title:"Interprete", sub:"MacArthur HAT · USB", desc:"capisce le lingue degli strumenti" },
+    { id:"sk", piece:"sk", g:"chip", title:"Centralino", sub:"Signal K", desc:"tutti i dati in un posto solo" },
+    { id:"nr", piece:"nr", g:"chip", title:"Regole", sub:"Node-RED", desc:"se succede X, allora fai Y" },
+    { id:"pc", piece:"pcw", g:"screen", title:"PC Windows", sub:"OpenCPN + carte o-charts" },
+    { id:"iphone", piece:"iphone", g:"screen", title:"iPhone", sub:"app WilhelmSK" },
+    { id:"kip", piece:"kip", g:"screen", title:"Qualsiasi browser", sub:"cruscotto KIP" },
+    { id:"speaker", piece:"speaker", g:"alarm", title:"Cassa e sirena", sub:"voce + sirena 12V" },
+    { id:"buzzer", piece:"bilge", g:"alarm", title:"Buzzer sentina", sub:"suona da solo" },
+    { id:"router", piece:"router", g:"screen", title:"Router 4G → casa", sub:"opzionale, in porto", dashed:true }
+  ];
+  var NODE_BY_ID = {}; NODES.forEach(function(n){ NODE_BY_ID[n.id] = n; });
+  NODE_BY_ID.pi = { id:"pi", piece:"pi" };
+
+  var EDGES = [
+    { id:"e-st60", label:function(){ return M("SeaTalk1 · 1 filo dati","SeaTalkNG / NMEA 2000"); } },
+    { id:"e-shunt", label:"VE.Direct → USB" },
+    { id:"e-baro", label:"I2C · 4 fili" },
+    { id:"e-bilge", label:"contatto" },
+    { id:"e-ais", label:"antenna VHF", dashed:true },
+    { id:"e-power", label:"12V + spegnimento", pw:true },
+    { id:"e-hat-sk", label:"una sola lingua", inner:true },
+    { id:"e-sk-nr", label:"legge i dati", inner:true },
+    { id:"e-nr-sk", label:"scrive allarmi", inner:true },
+    { id:"e-pc", label:"Wi-Fi o cavo" },
+    { id:"e-iphone", label:"Wi-Fi di bordo" },
+    { id:"e-kip", label:"Wi-Fi" },
+    { id:"e-speaker", label:"audio + relè" },
+    { id:"e-router", label:"4G, se c'è rete", dashed:true },
+    { id:"e-bypass", label:"filo diretto: suona anche a Pi spento" }
+  ];
+
+  /* ---------- Layout ---------- */
+  var LAYOUTS = {
+    wide: { W:1120, H:664, brain:[400,40,340,560],
+      headers:[[16,24,"COSA MISURA"],[400,24,"IL CERVELLO · RASPBERRY PI 5"],[880,24,"DOVE LO VEDI · CHI TI AVVISA"]],
+      footer:[420,580,"OpenPlotter · disco SSD · Wi-Fi di bordo"],
+      pos:{ st60:[16,40,220,68], shunt:[16,136,220,68], baro:[16,232,220,68], bilge:[16,328,220,68], ais:[16,424,220,68], power:[16,532,220,68],
+            hat:[420,64,300,104], sk:[420,236,300,120], nr:[420,424,300,96],
+            pc:[880,40,224,68], iphone:[880,136,224,68], kip:[880,232,224,68], speaker:[880,328,224,68], buzzer:[880,424,224,68], router:[880,532,224,68] },
+      fs:{ hd:11, nt:14, ns:12.5, ct:17, cs:13, cd:12.5, el:12.5, ft:12 } },
+    tall: { W:400, H:1128, brain:[14,412,372,322],
+      headers:[[14,20,"COSA MISURA"],[14,402,"IL CERVELLO · RASPBERRY PI 5"],[14,762,"DOVE LO VEDI · CHI TI AVVISA"]],
+      footer:[30,724,"OpenPlotter · SSD · Wi-Fi di bordo"],
+      pos:{ st60:[22,32,250,50], shunt:[22,90,250,50], baro:[22,148,250,50], bilge:[22,206,250,50], ais:[22,264,250,50], power:[22,322,250,50],
+            hat:[30,430,340,70], sk:[30,530,340,78], nr:[30,638,340,68],
+            pc:[22,772,250,50], iphone:[22,830,250,50], kip:[22,888,250,50], speaker:[22,946,250,50], buzzer:[22,1004,250,50], router:[22,1062,250,50] },
+      fs:{ hd:10.5, nt:14, ns:12, ct:15, cs:12, cd:11.5, el:11.5, ft:11 } }
+  };
+
+  function box(L, id){ var p = L.pos[id]; return { x:p[0], y:p[1], w:p[2], h:p[3], r:p[0]+p[2], b:p[1]+p[3], cx:p[0]+p[2]/2, cy:p[1]+p[3]/2 }; }
+  function curve(x1,y1,x2,y2){ var mx = (x2-x1)/2; return "M"+x1+","+y1+" C"+(x1+mx)+","+y1+" "+(x2-mx)+","+y2+" "+x2+","+y2; }
+
+  function geometry(name){
+    var L = LAYOUTS[name], G = {};
+    if (name === "wide"){
+      var hat = box(L,"hat"), sk = box(L,"sk"), nr = box(L,"nr");
+      var entries = { st60:78, shunt:98, baro:118, bilge:138, ais:156 };
+      Object.keys(entries).forEach(function(id){
+        var n = box(L,id);
+        G["e-"+id] = { d:curve(n.r, n.cy, hat.x, entries[id]), lx:n.r+10, ly:n.cy+18, a:"start" };
+      });
+      var pw = box(L,"power");
+      G["e-power"] = { d:"M"+pw.r+","+pw.cy+" H"+L.brain[0], lx:pw.r+10, ly:pw.cy+18, a:"start" };
+      G["e-hat-sk"] = { d:"M570,"+hat.b+" V"+sk.y, lx:580, ly:(hat.b+sk.y)/2+4, a:"start" };
+      G["e-sk-nr"] = { d:"M520,"+sk.b+" V"+nr.y, lx:512, ly:(sk.b+nr.y)/2+4, a:"end" };
+      G["e-nr-sk"] = { d:"M620,"+nr.y+" V"+sk.b, lx:628, ly:(sk.b+nr.y)/2+4, a:"start" };
+      var exits = { pc:254, iphone:278, kip:302, router:334 };
+      Object.keys(exits).forEach(function(id){
+        var o = box(L,id);
+        G["e-"+id] = id === "router"
+          ? { d:curve(sk.r, exits[id], o.x, o.cy), lx:o.x-44, ly:o.cy+34, a:"end" }
+          : { d:curve(sk.r, exits[id], o.x, o.cy), lx:o.x-8, ly:o.cy-8, a:"end" };
+      });
+      var sp = box(L,"speaker");
+      G["e-speaker"] = { d:curve(nr.r, nr.y+28, sp.x, sp.cy), lx:sp.x-8, ly:sp.cy-8, a:"end" };
+      var bl = box(L,"bilge"), bz = box(L,"buzzer");
+      G["e-bypass"] = { d:"M"+bl.r+","+(bl.b-4)+" H300 V640 H846 V"+bz.cy+" H"+bz.x, lx:573, ly:632, a:"middle" };
+    } else {
+      var hatT = box(L,"hat"), skT = box(L,"sk"), nrT = box(L,"nr");
+      ["st60","shunt","baro","bilge","ais"].forEach(function(id){
+        var n = box(L,id);
+        G["e-"+id] = { d:"M"+n.r+","+n.cy+" H318 V"+hatT.y };
+      });
+      var pwT = box(L,"power");
+      G["e-power"] = { d:"M"+pwT.r+","+pwT.cy+" H346 V"+L.brain[1] };
+      G["e-hat-sk"] = { d:"M200,"+hatT.b+" V"+skT.y, lx:208, ly:(hatT.b+skT.y)/2+4, a:"start" };
+      G["e-sk-nr"] = { d:"M150,"+skT.b+" V"+nrT.y, lx:142, ly:(skT.b+nrT.y)/2+4, a:"end" };
+      G["e-nr-sk"] = { d:"M250,"+nrT.y+" V"+skT.b, lx:258, ly:(skT.b+nrT.y)/2+4, a:"start" };
+      ["pc","iphone","kip","router"].forEach(function(id){
+        var o = box(L,id);
+        G["e-"+id] = { d:"M"+skT.r+","+skT.cy+" H393 V"+o.cy+" H"+o.r };
+      });
+      var spT = box(L,"speaker");
+      G["e-speaker"] = { d:"M"+nrT.r+","+nrT.cy+" H393 V"+spT.cy+" H"+spT.r };
+      var blT = box(L,"bilge"), bzT = box(L,"buzzer");
+      G["e-bypass"] = { d:"M"+blT.x+","+blT.cy+" H8 V"+bzT.cy+" H"+bzT.x };
+    }
+    return G;
+  }
+
+  /* ---------- Situazioni ---------- */
+  var SCEN = {
+    overview: { label:"Panoramica", intro:"Il giro completo dei dati, dalla misura all'allarme.", steps:[
+      { t:"Strumenti e sensori misurano: vento, fondale, velocità, posizione, carica delle batterie, pressione, acqua in sentina, navi intorno.", n:["st60","shunt","baro","bilge","ais"], e:["e-st60","e-shunt","e-baro","e-bilge","e-ais"] },
+      { t:"Tutto entra nel Raspberry Pi. L'interprete traduce i segnali, il centralino Signal K li raccoglie in un posto solo.", n:["hat","sk","power"], e:["e-hat-sk","e-power"] },
+      { t:"Le regole controllano i valori. Se qualcosa esce dai limiti, scrivono un allarme nel centralino.", n:["nr"], e:["e-sk-nr","e-nr-sk"] },
+      { t:"PC, iPhone e browser leggono i dati via Wi-Fi; cassa e sirena danno gli allarmi. Il buzzer della sentina va per conto suo.", n:["pc","iphone","kip","speaker","buzzer","router"], e:["e-pc","e-iphone","e-kip","e-speaker","e-router","e-bypass"] }
+    ]},
+    bilge: { label:"Acqua in sentina", intro:"Il caso più importante: la barca è sola in porto, oppure state dormendo in rada.", steps:[
+      { t:"L'acqua solleva il galleggiante e il contatto si chiude.", n:["bilge"], e:[] },
+      { t:"Il buzzer suona subito, perché è collegato direttamente al 12V. Funziona anche se il Pi è spento o bloccato.", n:["buzzer"], e:["e-bypass"] },
+      { t:"Nello stesso momento il contatto arriva al Pi e il centralino registra “acqua in sentina”.", n:["hat","sk"], e:["e-bilge","e-hat-sk"] },
+      { t:"La regola fa partire la sirena e la cassa dice “acqua in sentina”.", n:["nr","speaker"], e:["e-sk-nr","e-nr-sk","e-speaker"] },
+      { t:"L'iPhone riceve la notifica sul Wi-Fi di bordo. Con il router 4G in porto, arriva anche a casa.", n:["iphone","router"], e:["e-iphone","e-router"] }
+    ]},
+    battery: { label:"Batteria scarica", intro:"Una notte in rada con frigo e luci accese.", steps:[
+      { t:"Lo shunt conta la corrente che esce dalle batterie servizi e calcola la carica: 48%.", n:["shunt"], e:[] },
+      { t:"Il dato arriva al Pi con il cavo USB e finisce nel centralino.", n:["hat","sk"], e:["e-shunt","e-hat-sk"] },
+      { t:"La regola vede che la carica è sotto la soglia scelta, per esempio il 50%, e crea un avviso.", n:["nr"], e:["e-sk-nr","e-nr-sk"] },
+      { t:"La cassa dice “batteria al 48 per cento”, l'iPhone mostra la notifica e il cruscotto segna la batteria in arancione.", n:["speaker","iphone","kip"], e:["e-speaker","e-iphone","e-kip"] }
+    ]},
+    weather: { label:"Il tempo peggiora", intro:"In navigazione o in rada, senza previsioni aggiornate.", steps:[
+      { t:"Il barometro misura la pressione ogni minuto.", n:["baro"], e:[] },
+      { t:"Il centralino tiene lo storico, così si vede la curva delle ultime ore.", n:["hat","sk"], e:["e-baro","e-hat-sk"] },
+      { t:"La regola controlla quanto è scesa la pressione in 3 ore. Un calo rapido, per esempio 3 hPa o più, annuncia vento in arrivo. La soglia si regola.", n:["nr"], e:["e-sk-nr","e-nr-sk"] },
+      { t:"Arriva l'avviso sull'iPhone e il cruscotto mostra il grafico della pressione.", n:["iphone","kip"], e:["e-iphone","e-kip"] }
+    ]},
+    ais: { label:"Nave in avvicinamento", intro:"Di notte o con poca visibilità. Serve il ricevitore AIS, oppure un AIS già a bordo.", steps:[
+      { t:"Le navi trasmettono via radio nome, posizione, rotta e velocità. Il ricevitore AIS le ascolta.", n:["ais"], e:[] },
+      { t:"Il centralino raccoglie tutte le navi intorno.", n:["hat","sk"], e:["e-ais","e-hat-sk"] },
+      { t:"Sul PC, OpenCPN le disegna sulla carta e calcola quanto passeranno vicine (CPA). Se troppo vicine, suona l'allarme.", n:["pc"], e:["e-pc"] },
+      { t:"Le stesse navi compaiono sull'iPhone.", n:["iphone"], e:["e-iphone"] }
+    ]},
+    anchor: { label:"L'àncora ara", intro:"La notte in rada, con il vento che rinforza.", steps:[
+      { t:"Dato fondo, sull'iPhone imposti l'allarme àncora con il raggio di sicurezza.", n:["iphone"], e:["e-iphone"] },
+      { t:"La posizione del GPS di bordo arriva continuamente al centralino.", n:["st60","hat","sk"], e:["e-st60","e-hat-sk"] },
+      { t:"Se la barca esce dal cerchio, il centralino lancia l'allarme.", n:["sk"], e:[] },
+      { t:"La regola “qualsiasi allarme → sirena” la fa suonare, e l'iPhone suona anche a schermo spento.", n:["nr","speaker","iphone"], e:["e-sk-nr","e-nr-sk","e-speaker","e-iphone"] }
+    ]}
+  };
+  var SCEN_ORDER = ["overview","bilge","battery","weather","ais","anchor"];
+
+  var state = { scen:"overview", step:SCEN.overview.steps.length - 1, sel:"sk", selPiece:"sk", layout:null, timer:null };
+
+  /* ---------- Render SVG ---------- */
+  var wrapEl = document.getElementById("dg-wrap");
+  function renderSVG(){
+    var name = state.layout, L = LAYOUTS[name], F = L.fs, G = geometry(name);
+    var s = [];
+    s.push('<svg class="dg ' + name + '" viewBox="0 0 ' + L.W + ' ' + L.H + '" role="group" aria-label="Schema del sistema di bordo: sensori a sinistra, Raspberry Pi al centro, schermi e allarmi a destra" xmlns="http://www.w3.org/2000/svg">');
+    s.push('<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>' +
+           '<marker id="ah-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="mk-on" d="M0,0 L10,5 L0,10 z"/></marker></defs>');
+    L.headers.forEach(function(h){ s.push('<text class="hd" x="' + h[0] + '" y="' + h[1] + '" font-size="' + F.hd + '">' + esc(h[2]) + '</text>'); });
+    var B = L.brain;
+    s.push('<g class="node brainnode" data-node="pi" tabindex="0" role="button" aria-label="Raspberry Pi 5"><rect x="' + B[0] + '" y="' + B[1] + '" width="' + B[2] + '" height="' + B[3] + '" rx="14"/></g>');
+    s.push('<text class="ft" x="' + L.footer[0] + '" y="' + L.footer[1] + '" font-size="' + F.ft + '">' + esc(L.footer[2]) + '</text>');
+    EDGES.forEach(function(e){
+      var g = G[e.id]; if (!g) return;
+      var cls = "edge" + (e.dashed ? " dashed" : "") + (e.pw ? " pw" : "");
+      s.push('<g class="' + cls + '" data-edge="' + e.id + '"><path d="' + g.d + '" marker-end="url(#ah)"/>');
+      if (g.lx !== undefined) s.push('<text x="' + g.lx + '" y="' + g.ly + '" text-anchor="' + g.a + '" font-size="' + F.el + '"' + (e.inner ? ' class="in"' : '') + '>' + esc(val(e.label)) + '</text>');
+      s.push('</g>');
+    });
+    NODES.forEach(function(n){
+      var b = box(L, n.id), t = val(n.title);
+      var cls = "node g-" + n.g + (n.dashed ? " dashed" : "");
+      s.push('<g class="' + cls + '" data-node="' + n.id + '" tabindex="0" role="button" aria-label="' + esc(t + ": " + n.sub) + '">');
+      s.push('<rect x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" rx="' + (n.g === "chip" ? 9 : 7) + '"/>');
+      if (n.g === "chip"){
+        var pad = name === "wide" ? 16 : 14;
+        var y1 = name === "wide" ? 32 : 24, y2 = name === "wide" ? 54 : 42, y3 = name === "wide" ? 76 : 59;
+        s.push('<text class="ctitle" x="' + (b.x+pad) + '" y="' + (b.y+y1) + '" font-size="' + F.ct + '">' + esc(t) + '</text>');
+        s.push('<text class="csub" x="' + (b.x+pad) + '" y="' + (b.y+y2) + '" font-size="' + F.cs + '">' + esc(n.sub) + '</text>');
+        s.push('<text class="cd" x="' + (b.x+pad) + '" y="' + (b.y+y3) + '" font-size="' + F.cd + '">' + esc(n.desc) + '</text>');
+      } else {
+        var pad2 = name === "wide" ? 14 : 12;
+        var ty = name === "wide" ? 29 : 21, sy = name === "wide" ? 50 : 39;
+        s.push('<text class="nt" x="' + (b.x+pad2) + '" y="' + (b.y+ty) + '" font-size="' + F.nt + '">' + esc(t) + '</text>');
+        s.push('<text class="ns" x="' + (b.x+pad2) + '" y="' + (b.y+sy) + '" font-size="' + F.ns + '">' + esc(n.sub) + '</text>');
+      }
+      s.push('</g>');
+    });
+    s.push('</svg>');
+    wrapEl.innerHTML = s.join("");
+    applyState();
+  }
+
+  function applyState(){
+    var sc = SCEN[state.scen], last = sc.steps.length - 1;
+    var neutral = state.scen === "overview" && state.step === last;
+    var onN = {}, onE = {}, nowN = {}, nowE = {};
+    for (var i = 0; i <= state.step; i++){
+      sc.steps[i].n.forEach(function(x){ onN[x] = 1; if (i === state.step) nowN[x] = 1; });
+      sc.steps[i].e.forEach(function(x){ onE[x] = 1; if (i === state.step) nowE[x] = 1; });
+    }
+    var svg = wrapEl.querySelector("svg"); if (!svg) return;
+    svg.querySelectorAll("[data-node]").forEach(function(g){
+      var id = g.getAttribute("data-node");
+      var isBrain = id === "pi";
+      g.classList.toggle("dim", !neutral && !isBrain && !onN[id]);
+      g.classList.toggle("on", !neutral && !isBrain && !!onN[id]);
+      g.classList.toggle("now", !neutral && !isBrain && !!nowN[id]);
+      g.classList.toggle("sel", state.sel === id);
+      g.setAttribute("aria-pressed", state.sel === id ? "true" : "false");
+    });
+    svg.querySelectorAll("[data-edge]").forEach(function(g){
+      var id = g.getAttribute("data-edge");
+      var on = !neutral && !!onE[id];
+      g.classList.toggle("dim", !neutral && !onE[id]);
+      g.classList.toggle("on", on);
+      g.classList.toggle("now", !neutral && !!nowE[id]);
+      g.querySelector("path").setAttribute("marker-end", on ? "url(#ah-on)" : "url(#ah)");
+    });
+    renderStory();
+  }
+
+  /* ---------- Situazione e passi ---------- */
+  var chipsEl = document.getElementById("scen-chips");
+  chipsEl.innerHTML = SCEN_ORDER.map(function(k){
+    return '<button type="button" id="scen-' + k + '" data-scen="' + k + '" aria-pressed="' + (k === state.scen) + '">' + esc(SCEN[k].label) + '</button>';
+  }).join("");
+  chipsEl.addEventListener("click", function(ev){
+    var b = ev.target.closest("button[data-scen]"); if (!b) return;
+    stopPlay();
+    state.scen = b.getAttribute("data-scen");
+    state.step = SCEN[state.scen].steps.length - 1;
+    chipsEl.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    applyState();
+  });
+
+  var storyEl = document.getElementById("story");
+  function renderStory(){
+    var sc = SCEN[state.scen];
+    var playing = !!state.timer;
+    var h = '<div class="story-head"><h3>' + esc(sc.label) + '</h3><button type="button" class="btn" id="play">' + (playing ? "Ferma" : "Riproduci passo per passo") + '</button></div>';
+    h += '<p class="intro">' + esc(sc.intro) + '</p><ol class="steps">';
+    sc.steps.forEach(function(st, i){
+      var c = i < state.step ? "past" : (i === state.step ? "now" : "future");
+      h += '<li class="' + c + '"><button type="button" data-step="' + i + '"' + (i === state.step ? ' aria-current="step"' : '') + '><span class="n">' + (i+1) + '</span><span>' + esc(st.t) + '</span></button></li>';
+    });
+    h += '</ol>';
+    storyEl.innerHTML = h;
+  }
+  storyEl.addEventListener("click", function(ev){
+    var p = ev.target.closest("#play");
+    if (p){ if (state.timer) stopPlay(); else startPlay(); return; }
+    var b = ev.target.closest("button[data-step]"); if (!b) return;
+    stopPlay();
+    state.step = parseInt(b.getAttribute("data-step"), 10);
+    applyState();
+  });
+  function startPlay(){
+    var n = SCEN[state.scen].steps.length;
+    state.step = 0;
+    state.timer = setInterval(function(){
+      if (state.step >= n - 1){ stopPlay(); applyState(); return; }
+      state.step++; applyState();
+    }, reduceMotion ? 2600 : 1900);
+    applyState();
+  }
+  function stopPlay(){ if (state.timer){ clearInterval(state.timer); state.timer = null; } }
+
+  /* ---------- Dettaglio ---------- */
+  var detailEl = document.getElementById("detail");
+  function renderDetail(){
+    var p = PIECES[state.selPiece]; if (!p) return;
+    var h = '<p class="eyebrow">Pezzo selezionato</p>';
+    h += '<h3>' + esc(val(p.name)) + ' <span class="pill t-' + p.tier + '">' + esc(TIER_LABEL[p.tier]) + '</span></h3><dl>';
+    h += '<div><dt>In parole semplici</dt><dd>' + esc(val(p.plain)) + '</dd></div>';
+    h += '<div><dt>Cosa fa</dt><dd>' + esc(val(p.does)) + '</dd></div>';
+    var link = val(p.link); if (link) h += '<div><dt>Come si collega</dt><dd>' + esc(link) + '</dd></div>';
+    var note = val(p.note); if (note) h += '<div><dt>Attenzione</dt><dd class="warn">' + esc(note) + '</dd></div>';
+    h += '<div><dt>Costo</dt><dd class="mono">' + esc(p.price) + '</dd></div></dl>';
+    detailEl.innerHTML = h;
+  }
+  function selectNode(id, pieceId, scroll){
+    state.sel = id;
+    state.selPiece = pieceId || (NODE_BY_ID[id] && NODE_BY_ID[id].piece) || state.selPiece;
+    applyState(); renderDetail();
+    if (scroll && state.layout === "tall"){
+      detailEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    }
+  }
+  wrapEl.addEventListener("click", function(ev){
+    var g = ev.target.closest("[data-node]"); if (!g) return;
+    selectNode(g.getAttribute("data-node"), null, true);
+  });
+  wrapEl.addEventListener("keydown", function(ev){
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    var g = ev.target.closest("[data-node]"); if (!g) return;
+    ev.preventDefault();
+    selectNode(g.getAttribute("data-node"), null, true);
+  });
+
+  /* ---------- Schede dei pezzi ---------- */
+  var piecesEl = document.getElementById("pieces");
+  function renderPieces(){
+    var h = "";
+    GROUPS.forEach(function(gr){
+      var ids = Object.keys(PIECES).filter(function(k){ return PIECES[k].group === gr[0]; });
+      h += '<div class="pgroup"><h3>' + esc(gr[1]) + '</h3><div class="pieces">';
+      ids.forEach(function(k){
+        var p = PIECES[k];
+        h += '<article class="card"><div class="top"><h4>' + esc(val(p.name)) + '</h4><span class="pill t-' + p.tier + '">' + esc(TIER_LABEL[p.tier]) + '</span></div>';
+        h += '<p class="plain">' + esc(val(p.plain)) + '</p><p class="does">' + esc(val(p.does)) + '</p>';
+        h += '<div class="foot"><span class="price">' + esc(p.price) + '</span>' + (p.node ? '<button type="button" class="linkbtn" data-show="' + k + '">Vedi nello schema</button>' : '') + '</div></article>';
+      });
+      h += '</div></div>';
+    });
+    piecesEl.innerHTML = h;
+  }
+  piecesEl.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-show]"); if (!b) return;
+    var k = b.getAttribute("data-show");
+    selectNode(PIECES[k].node, k, false);
+    document.getElementById("schema").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  });
+
+  /* ---------- Strumenti: ST60 o SeaTalkNG ---------- */
+  var rootWrap = document.getElementById("top");
+  function setMode(m){
+    mode = m; store.set("mode", m);
+    rootWrap.setAttribute("data-mode", m);
+    document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); });
+    renderSVG(); renderDetail(); renderPieces();
+  }
+  document.querySelector(".seg").addEventListener("click", function(ev){
+    var b = ev.target.closest("button[data-mode]"); if (b) setMode(b.getAttribute("data-mode"));
+  });
+
+  /* ---------- Lista della spesa ---------- */
+  var fmt = new Intl.NumberFormat("it-IT", { maximumFractionDigits:0 });
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("#shop-list input[type=checkbox]"));
+  var saved = store.get("shop", null);
+  if (saved && typeof saved === "object"){ boxes.forEach(function(b){ if (b.id in saved) b.checked = !!saved[b.id]; }); }
+  function totals(){
+    var once = 0, year = 0, by = { base:0, consigliato:0, opzionale:0 }, snap = {};
+    boxes.forEach(function(b){
+      snap[b.id] = b.checked;
+      if (!b.checked) return;
+      var pr = parseFloat(b.getAttribute("data-price")) || 0, yr = parseFloat(b.getAttribute("data-year")) || 0;
+      once += pr; year += yr; by[b.getAttribute("data-tier")] += pr;
+    });
+    store.set("shop", snap);
+    document.getElementById("tot-once").textContent = fmt.format(once) + " €";
+    document.getElementById("tot-year").textContent = "+ " + fmt.format(year) + " € all'anno";
+    document.getElementById("tot-base").textContent = fmt.format(by.base) + " €";
+    document.getElementById("tot-cons").textContent = fmt.format(by.consigliato) + " €";
+    document.getElementById("tot-opt").textContent = fmt.format(by.opzionale) + " €";
+    var bc = 0;
+    boxes.forEach(function(b){ var t = b.getAttribute("data-tier"); if (t !== "opzionale") bc += parseFloat(b.getAttribute("data-price")) || 0; });
+    document.getElementById("fact-total").textContent = "≈ " + fmt.format(Math.round(bc/10)*10) + " €";
+  }
+  document.getElementById("shop-list").addEventListener("change", totals);
+  document.querySelector(".presets").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-preset]"); if (!b) return;
+    var p = b.getAttribute("data-preset");
+    boxes.forEach(function(x){
+      var t = x.getAttribute("data-tier");
+      x.checked = p === "all" || t === "base" || (p === "cons" && t === "consigliato");
+    });
+    totals();
+  });
+
+  /* ---------- Avvio ---------- */
+  function pickLayout(){
+    var w = wrapEl.clientWidth || window.innerWidth;
+    var next = w >= 880 ? "wide" : "tall";
+    if (next !== state.layout){ state.layout = next; renderSVG(); }
+  }
+  rootWrap.setAttribute("data-mode", mode);
+  document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false"); });
+  pickLayout();
+  renderDetail();
+  renderPieces();
+  totals();
+  if (window.ResizeObserver){ new ResizeObserver(pickLayout).observe(wrapEl); }
+  else { window.addEventListener("resize", pickLayout); }
+})();
+</script>
+
+</body></html>

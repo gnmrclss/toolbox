@@ -1,0 +1,905 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
+<title>Backseat Pit Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#EEF0EC; --surface:#FFFFFF; --surface2:#F6F7F4; --line:#D5D9D2; --line2:#C3C8C0;
+  --text:#171A1F; --muted:#5B6371; --accent:#C98A00; --accent-ink:#171A1F; --accent-soft:#FBEFC9;
+  --wet:#1E88C7; --wet-soft:#D8EDFA; --good:#2E8B57; --warn:#C7641E; --bad:#B23A3A;
+  --s:#C98A00; --a:#2E8B57; --b:#5B7A99; --c:#8A9099;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(20,25,35,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13161B; --surface:#1B1F26; --surface2:#222731; --line:#2E343E; --line2:#3B424D;
+    --text:#E9EBEE; --muted:#9AA3B1; --accent:#F0B429; --accent-ink:#171A1F; --accent-soft:#3A2F12;
+    --wet:#4FC3F7; --wet-soft:#12303F; --good:#7BC47F; --warn:#F2A25C; --bad:#F27D7D;
+    --s:#F0B429; --a:#7BC47F; --b:#8FA3B8; --c:#6B7280;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13161B; --surface:#1B1F26; --surface2:#222731; --line:#2E343E; --line2:#3B424D;
+  --text:#E9EBEE; --muted:#9AA3B1; --accent:#F0B429; --accent-ink:#171A1F; --accent-soft:#3A2F12;
+  --wet:#4FC3F7; --wet-soft:#12303F; --good:#7BC47F; --warn:#F2A25C; --bad:#F27D7D;
+  --s:#F0B429; --a:#7BC47F; --b:#8FA3B8; --c:#6B7280;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3,.disp{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-wrap:balance;margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
+.top h1{font-size:26px;font-weight:700;line-height:1}
+.top h1 span{color:var(--accent)}
+.top .sub{color:var(--muted);font-size:13px}
+.top .spacer{flex:1}
+.flag{display:inline-block;width:22px;height:22px;background:
+  repeating-conic-gradient(var(--text) 0 25%,var(--surface) 0 50%) 0 0/11px 11px;border:1px solid var(--line2);border-radius:3px}
+
+.app{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 56px)}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+.rail{border-right:1px solid var(--line);background:var(--surface);padding:18px 18px 28px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:900px){.rail{border-right:0;border-bottom:1px solid var(--line)}}
+.rail label{display:flex;flex-direction:column;gap:6px}
+.lbl{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted);font-weight:600}
+select,input[type=text],input[type=number],textarea{width:100%;background:var(--surface2);border:1px solid var(--line2);border-radius:6px;padding:8px 10px}
+select:hover{border-color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg button{background:var(--surface2);border:0;padding:8px 4px;font-size:13px;border-right:1px solid var(--line2)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.hint{font-size:12px;color:var(--muted)}
+.range{display:flex;align-items:center;gap:10px}
+.range input{flex:1;accent-color:var(--accent)}
+
+.main{padding:22px 26px 60px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.strip{display:grid;grid-template-columns:1.2fr 1fr 1.4fr;gap:14px}
+@media (max-width:1100px){.strip{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:16px 18px}
+.card h3{font-size:13px;letter-spacing:.1em;color:var(--muted);font-weight:600;margin-bottom:8px}
+.big{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:38px;font-weight:700;line-height:1}
+.big small{font-size:16px;color:var(--muted);letter-spacing:.06em;font-weight:600}
+.tireTag{display:inline-flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--tc,#999);background:transparent;display:inline-block}
+.why{color:var(--muted);font-size:13px;margin-top:6px}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:10px 14px;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:15px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.panel{display:none}.panel.on{display:block}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tier{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;padding:1px 8px;border-radius:4px;color:#141414;min-width:26px;text-align:center}
+.tier.S{background:var(--s)}.tier.A{background:var(--a)}.tier.B{background:var(--b);color:#fff}.tier.C{background:var(--c);color:#fff}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--surface2);color:var(--muted);margin:2px 4px 2px 0}
+.stint{display:flex;gap:4px;align-items:stretch;height:34px;margin:10px 0 4px;border-radius:6px;overflow:hidden}
+.stint div{display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.04em;font-size:14px;color:#141414;background:var(--tc);min-width:40px}
+.notes{padding-left:18px;margin:8px 0 0}
+.notes li{margin-bottom:5px}
+.matrix td{white-space:nowrap}
+.matrix .cell{display:flex;flex-direction:column;gap:2px}
+.matrix .cell b{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.matrix .cell span{font-size:12px;color:var(--muted)}
+.matrix td.wetc{background:var(--wet-soft)}
+.matrix td.rowh{font-weight:600}
+
+.edit table input{width:64px;padding:3px 6px;border-radius:4px}
+.edit table input[type=text]{width:140px}
+.edit .tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{background:var(--surface2);border:1px solid var(--line2);border-radius:6px;padding:7px 12px;font-size:13px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--bad)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv b{color:var(--muted);font-weight:500}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>
+.rail .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rail .row2>*{min-width:0}.rail .row2 .range{gap:6px}.rail .row2 .range input{min-width:0;width:100%}.rail .row2 .mono{font-size:12px}
+.num{display:flex;align-items:center;gap:6px}
+.num input{text-align:center}
+.margin{font-family:"JetBrains Mono",monospace;font-size:13px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.stint div small{font-weight:500;font-size:11px;margin-left:6px;opacity:.8}
+.stintTable td{font-size:13px}
+.callout{border-left:3px solid var(--accent);padding:8px 12px;background:var(--surface2);border-radius:0 6px 6px 0;margin-top:10px;font-size:14px}
+.flagD{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:var(--accent-soft);color:var(--text)}
+.rec{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px}
+.livegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.livegrid label{display:flex;flex-direction:column;gap:4px;min-width:0}.livegrid input,.livegrid select{padding:6px 8px}
+@media (max-width:1100px){.livegrid{grid-template-columns:repeat(2,1fr)}}
+.cardbtn{display:inline-flex;align-items:center;gap:6px;margin:3px;padding:4px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--surface2);font-size:13px;cursor:pointer}
+.cardbtn b{font-family:"JetBrains Mono",monospace;min-width:14px;text-align:center}
+.cardbtn[data-n="0"]{opacity:.7}
+.fac{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px}
+</style>
+
+<header class="top">
+  <span class="flag" aria-hidden="true"></span>
+  <div>
+    <h1>Backseat <span>Pit Wall</span></h1>
+    <div class="sub">Simulatore stint, gomme e priorità perk per Backseat Champions — auto × pista × meteo × giri × CPU</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="hint" id="dataState">dati: default</span>
+</header>
+
+<div class="app">
+  <aside class="rail">
+    <label><span class="lbl">Classe auto</span><select id="selCar"></select></label>
+    <label><span class="lbl">Pista</span><select id="selTrack"></select></label>
+    <label><span class="lbl">Meteo</span><select id="selWeather"></select></label>
+    <div class="row2">
+      <label><span class="lbl">Giri</span><input type="number" id="laps" min="1" max="200" value="18"></label>
+      <label><span class="lbl">Avversari CPU</span><input type="number" id="cpu" min="0" max="23" value="11"></label>
+    </div>
+    <label><span class="lbl">Difficoltà CPU</span><select id="selDiff"></select></label>
+    <div>
+      <span class="lbl">Boost</span>
+      <div class="seg" style="grid-template-columns:1fr 1fr" id="segBoost">
+        <button data-v="fuel" aria-pressed="true">Benzina</button>
+        <button data-v="electric" aria-pressed="false">Elettrico</button>
+      </div>
+      <div class="hint">Benzina: la barra viola scende ogni giro, a 0 l'auto rallenta. Si riempie solo al pit.</div>
+    </div>
+    <div>
+      <span class="lbl">Gomma di partenza</span>
+      <div class="seg" style="grid-template-columns:1fr 1fr" id="segStart">
+        <button data-v="free" aria-pressed="true">Libera</button>
+        <button data-v="std" aria-pressed="false">Solo Standard</button>
+      </div>
+      <div class="hint">"Select Starting Tires" acceso = libera.</div>
+    </div>
+    <div>
+      <span class="lbl">XP Gain %</span>
+      <div class="range"><input type="range" id="xp" min="50" max="200" step="5" value="105"><span class="mono" id="xpV">105%</span></div>
+    </div>
+    <div class="row2">
+      <div><span class="lbl">Tire Wear %</span><div class="range"><input type="range" id="tw" min="50" max="200" step="10" value="100"><span class="mono" id="twV">100%</span></div></div>
+      <div><span class="lbl">Fuel Cons. %</span><div class="range"><input type="range" id="fc" min="50" max="200" step="10" value="100"><span class="mono" id="fcV">100%</span></div></div>
+    </div>
+    <div>
+      <span class="lbl">Posizione in griglia</span>
+      <div class="range"><input type="range" id="grid" min="1" max="24" value="12"><span class="mono" id="gridV">P12</span></div>
+      <div class="seg" style="grid-template-columns:1fr;margin-top:6px" id="segLast"><button data-v="on" aria-pressed="false">Players Start Last → ultimo</button></div>
+    </div>
+    <div>
+      <span class="lbl">Assist gomme automatico</span>
+      <div class="seg" style="grid-template-columns:1fr 1fr" id="segAssist">
+        <button data-v="off" aria-pressed="true">Spento</button>
+        <button data-v="on" aria-pressed="false">Acceso</button>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:auto">Tutti i numeri (secondi al giro, durata gomme, pesi perk) sono modificabili nella scheda <b>Dati</b> e restano salvati in questo browser.</div>
+  </aside>
+
+  <main class="main">
+    <section class="strip">
+      <div class="card">
+        <h3>Gomma di partenza</h3>
+        <div class="big tireTag" id="bestTire"></div>
+        <div class="why" id="bestTireWhy"></div>
+      </div>
+      <div class="card">
+        <h3>Piano pit e margine sulla CPU</h3>
+        <div class="big" id="stops"></div>
+        <div class="why" id="stopsWhy"></div>
+      </div>
+      <div class="card">
+        <h3>Perk da prendere appena escono</h3>
+        <div id="topPerks"></div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-p="strat">Strategia</button>
+      <button role="tab" aria-selected="false" data-p="live">🔴 Live</button>
+      <button role="tab" aria-selected="false" data-p="perks">Perk</button>
+      <button role="tab" aria-selected="false" data-p="matrix">Matrice gomme</button>
+      <button role="tab" aria-selected="false" data-p="oval">Record &amp; glitch</button>
+      <button role="tab" aria-selected="false" data-p="data">Dati</button>
+      <button role="tab" aria-selected="false" data-p="guide">Guida</button>
+    </nav>
+
+    <section class="panel on" id="p-strat">
+      <div class="grid2">
+        <div class="card">
+          <h3>Piano stint ottimale (simulato giro per giro)</h3>
+          <div class="stint" id="stintBar"></div>
+          <div class="scroll"><table class="stintTable" id="stintTable"></table></div>
+          <ul class="notes" id="planNotes"></ul>
+        </div>
+        <div class="card">
+          <h3>Confronto strategie</h3>
+          <div class="scroll"><table id="altTable"></table></div>
+          <div class="hint" style="margin-top:8px">Tempo gara stimato = giri × tempo sul giro della gomma + perdita pit − valore delle carte guadagnate. La riga CPU usa la stessa simulazione con il ritmo della difficoltà scelta, senza sfruttare gomme da XP.</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Gomme in questa combo</h3>
+        <div class="scroll"><table id="tireTable"></table></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Profilo della combo</h3>
+        <div class="grid2">
+          <div class="kv" id="profileL"></div>
+          <div class="kv" id="profileR"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="panel" id="p-live">
+      <div class="grid2">
+        <div class="card">
+          <h3>Stato gara (aggiorna quando vuoi: ricalcola da solo)</h3>
+          <div class="livegrid">
+            <label><span class="lbl">Giro attuale</span><input type="number" id="lvLap" min="1" value="1"></label>
+            <label><span class="lbl">Posizione</span><input type="number" id="lvPos" min="1" value="12"></label>
+            <label><span class="lbl">Gomma montata</span><select id="lvTire"></select></label>
+            <label><span class="lbl">Gomma %</span><input type="number" id="lvTirePct" min="0" max="100" value="100"></label>
+            <label><span class="lbl">Gomma "% per lap" (HUD)</span><input type="number" id="lvTireLap" min="0" max="100" placeholder="es. 28"></label>
+            <label><span class="lbl">Benzina %</span><input type="number" id="lvFuel" min="0" max="100" value="100"></label>
+            <label><span class="lbl">Benzina "% per lap" (HUD)</span><input type="number" id="lvFuelLap" min="0" max="100" placeholder="es. 16"></label>
+            <label><span class="lbl">Safety car fuori?</span><select id="lvSC"><option value="0">No</option><option value="1">Sì, adesso</option></select></label>
+          </div>
+          <div class="tools" style="margin-top:12px">
+            <button class="btn primary" id="lvCalib">Salva "% per lap" come calibrazione di questa pista/gomma</button>
+            <button class="btn" id="lvReset">Nuova gara (azzera)</button>
+          </div>
+          <div id="lvOffer" class="tools" style="margin:8px 0"></div>
+          <div class="hint">Feed automatico: se apri questa pagina da <span class="mono">http://localhost:8765</span> (script OCR), i campi si riempiono da soli ogni secondo. <span id="lvFeed" class="mono"></span></div>
+        </div>
+        <div class="card">
+          <h3>Carte prese finora (clicca per aggiungere)</h3>
+          <div id="lvCards"></div>
+          <div id="lvFacilities" style="margin-top:12px"></div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="card">
+          <h3>Cosa fare adesso</h3>
+          <div class="big" id="lvNow"></div>
+          <div class="stint" id="lvStintBar"></div>
+          <div class="scroll"><table class="stintTable" id="lvStintTable"></table></div>
+          <ul class="notes" id="lvNotes"></ul>
+        </div>
+        <div class="card">
+          <h3>Prossima carta: prendi quella più in alto</h3>
+          <div class="scroll"><table id="lvPerkTable"></table></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="p-perks">
+      <div class="grid2">
+        <div class="card">
+          <h3>Ordine di priorità — quando escono 3 carte, prendi quella più in alto</h3>
+          <div class="scroll"><table id="perkTable"></table></div>
+          <div class="legend"><span><span class="tier S">S</span> prendi sempre</span><span><span class="tier A">A</span> se non c'è una S</span><span><span class="tier B">B</span> riempitivo</span><span><span class="tier C">C</span> evita</span></div>
+        </div>
+        <div class="card">
+          <h3>Upgrade rischiosi ("Do you dare?")</h3>
+          <div id="riskyBox"></div>
+          <h3 style="margin-top:16px">Come usare il boost</h3>
+          <div id="boostBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-matrix">
+      <div class="card">
+        <h3 id="matrixTitle">Piano per ogni pista × meteo</h3>
+        <div class="scroll"><table class="matrix" id="matrixTable"></table></div>
+        <div class="hint" style="margin-top:8px">Calcolata per classe auto, giri, difficoltà e boost selezionati a sinistra. Le celle blu sono condizioni bagnate. Formato: gomma di partenza → cambi · n. pit · margine stimato sulla CPU.</div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-oval">
+      <div class="grid2">
+        <div class="card">
+          <h3>I tempi record: quanto è vero e quanto è glitch</h3>
+          <div class="rec">
+            <p><b>Prova dei fatti (Melbourne, Formula):</b> #1 0:16.060, #2 0:16.920, #12 0:25.558… e poi centinaia di giocatori compressi tra 0:37.4 e 0:37.5 (tu #260 con 0:37.455, a 15 millesimi dal #258). Un giro da 16" su una pista dove il muro dei tempi reali è a 37" è più del doppio più veloce: non esiste combinazione di carte e gomme che dia +130%. Quei primi 10–12 tempi non sono giri completi fatti sulla pista.</p>
+            <p><b>Cosa sono probabilmente:</b></p>
+            <ol class="notes">
+              <li><b>Tagli e checkpoint saltati.</b> Il gioco conta un giro passando per i checkpoint; le note della patch 0.83.7 parlano di "fixed XP gain for crossing ANY checkpoint" e di riposizionamento dei checkpoint: prima delle correzioni si potevano validare giri tagliando pezzi di tracciato (cordoli, vie di fuga, corsia box).</li>
+              <li><b>Tempi pre-patch mai cancellati.</b> Fisica, sospensioni e handling sono stati rifatti più volte; la classifica non è stata azzerata, quindi restano tempi fatti con versioni rotte.</li>
+              <li><b>Modificatori estremi.</b> Se la classifica non filtra i modifier (Disable AI, XP 200%, tanti giri), i tempi di chi gira da solo con 40 carte a bordo sono reali ma non confrontabili con una gara normale.</li>
+            </ol>
+            <p><b>Cosa conta davvero:</b> guarda "Around you", non "Global". Il muro a 37.4 è il ritmo reale con la fisica attuale, e lì si gioca su decimi: carte Speed, gomme Fast/Boost fresche, scia e boost W tenuto sul rettilineo. Non c'è un modo legittimo di scendere a 16", e un eventuale taglio che il gioco ancora accetta è un bug che il dev sta correggendo patch dopo patch: se ne trovate uno, segnalatelo nel thread feedback su Steam, così quei tempi vengono ripuliti.</p>
+          </div>
+          <div class="callout" id="ovalCalc"></div>
+        </div>
+        <div class="card">
+          <h3>Ricetta per il tuo miglior giro legittimo</h3>
+          <ol class="notes">
+            <li>Ovale, Formula moderna (o Endurance), meteo leggermente nuvoloso, 25–30 giri, XP 150–200%, 2–3 avversari CPU, difficoltà Easy (meno traffico, stesso giro).</li>
+            <li>Partenza su <b>Experimental</b> (XP extra) o <b>Durable</b>: zero rischio, accumuli carte.</li>
+            <li>Carte: solo <b>Engine Power, Top Speed, Drag Reduction, Weight Reduction, Boost</b>; ignora grip/downforce/freni (sull'ovale non pagano). Accetta i "Do you dare?" quando il tier è già ≥1 (fallimento 35% invece di 50%) — in una gara da record il rischio è gratis.</li>
+            <li>A 4–5 giri dalla fine: pit per gomme <b>Boost</b> (potenziano Fuel Performance) + serbatoio pieno.</li>
+            <li>Aspetta un'auto davanti, entra in scia (facility Slipstream), tieni premuto W per tutto il giro. Quello è il giro da classifica.</li>
+          </ol>
+          <div class="hint">Segna nella scheda Dati i secondi reali sul giro che vedi in classifica: la simulazione si ricalibra da sola.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel edit" id="p-data">
+      <div class="card">
+        <h3>Modifica i dati del gioco</h3>
+        <p class="hint">Calibrazione dagli screenshot: Experimental sull'ovale (usura 0,88×, sole) ≈ 28%/giro di gomma e 16%/giro di benzina con la Formula. Scala 1–5 dove non indicato (1 = basso, 5 = alto). <b>Sec/giro</b> = tempo base sul giro con gomme Standard e auto senza upgrade; <b>Vita giri</b> = giri che una gomma regge su pista media, degrado medio, meteo neutro. Ogni modifica ricalcola subito e viene salvata in questo browser.</p>
+        <div class="tools">
+          <button class="btn" data-add="cars">+ Classe auto</button>
+          <button class="btn" data-add="tracks">+ Pista</button>
+          <button class="btn" data-add="weathers">+ Meteo</button>
+          <button class="btn" data-add="tires">+ Gomma</button>
+          <button class="btn" data-add="perks">+ Perk</button>
+          <button class="btn" data-add="diffs">+ Difficoltà</button>
+          <span style="flex:1"></span>
+          <button class="btn" id="btnExport">Esporta JSON</button>
+          <button class="btn" id="btnImport">Importa JSON</button>
+          <button class="btn danger" id="btnReset">Ripristina default</button>
+        </div>
+        <textarea id="jsonBox" rows="6" style="display:none" placeholder="Incolla qui il JSON e premi Importa"></textarea>
+        <div id="editors"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-guide">
+      <div class="grid2">
+        <div class="card">
+          <h3>Regole che valgono sempre (handbook + dev + community)</h3>
+          <ul class="notes">
+            <li><b>Minimizza i pit.</b> Dev: "The trick usually lies in minimizing your pit stops." Se pitti, <b>Pit Speed</b> (Utility) è la priorità n.1; se non pitti vale zero.</li>
+            <li><b>Speed e Cornering per primi</b> (Engine Power, Tire Grip, Weight Reduction, Drag Reduction sugli ovali, Turbocharger sui cittadini). Posizione = XP = più carte.</li>
+            <li><b>Le carte sono 6 categorie e ogni categoria ha una facility:</b> Speed→Slipstream, Cornering→Aero Boost, Utility→Golden Tires, Boosting→Super Boost, Fuel→Party Mode, Golden→tutte. Concentrare le carte fa salire la facility; con "Gold Levels Facilities" acceso ancora di più. <b>B = Ban Card</b>: bandisci la categoria che non ti serve per vedere più spesso quelle giuste.</li>
+            <li><b>Con "Use Fuel Instead of Boost"</b> il boost (W velocità, Q curva) beve dal serbatoio, che si riempie solo al pit. Le carte Fuel (Capacity, Efficiency, Performance, Refuel Speed) sostituiscono quelle Boosting. Gomme <b>Boost</b> = "significantly enhances Fuel Performance": sono le gomme da benzina.</li>
+            <li><b>Durable:</b> più lunghe di tutte, guadagnano vita, carburante e XP quando gli altri pittano e ricaricano il boost ogni giro. Pitta fuori sincrono per sfruttarle. Dominano Oval, Netherlands, Japan; no su Japan Short.</li>
+            <li><b>Fast:</b> le più veloci, durano poco, consumano meno mentre lotti e danno XP per sorpasso: la gomma per rimontare da ultimo nel gruppo (voi partite ultimi).</li>
+            <li><b>Experimental:</b> seconda più lenta ma XP molto alto per la distanza percorsa: solo nel primo stint di gare lunghe, se non perdi il gruppo.</li>
+            <li><b>Golden:</b> ottima con pioggia leggera, allunga gli upgrade dorati, boost e carburante un po' migliori. <b>Wet:</b> la più veloce sotto pioggia forte, più XP più piove, si distrugge sull'asciutto. <b>Standard:</b> nulla di speciale, appena meglio sul bagnato.</li>
+            <li><b>Le gomme durano pochi giri</b> (Experimental ≈ 28%/giro sull'ovale) e <b>la benzina ancora meno</b> (≈16%/giro): con "Use Fuel Instead of Boost" spesso è il serbatoio a decidere il pit, non la gomma. Fuel Efficiency e Fuel Capacity valgono quanto Pit Speed.</li>
+            <li><b>Race Details ti dice tutto prima del via:</b> il moltiplicatore usura della pista (es. 0,88×) e il meteo giro per giro. Metti il moltiplicatore nella scheda Dati e il giro del cambio meteo nel meteo scelto.</li>
+            <li><b>Sole = più consumo, leggermente nuvoloso = meno.</b> Con Tire Wear % alto tutto si accorcia.</li>
+            <li><b>Risky:</b> 50% di rottura motore, 35% se il tier è già al livello 1. In media positivi; prendili se sei dietro o con tier ≥1.</li>
+            <li><b>Spegni gli assist</b> (boost, pit, selezione carte): l'assist boost toglie il superboost sui rettilinei, quello pit entra tardi.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Stato dei dati</h3>
+          <p>Dal Handbook in gioco (v0.83.7): le 7 gomme con le loro descrizioni, le 22 carte upgrade nelle 6 categorie con le facility, le 5 classi auto con le stat 0–100, i modificatori (Race Length, XP Gain, Tire Wear, Fuel Consumption, Use Fuel Instead of Boost, Select Starting Tires, Players Start Last, Gold Levels Facilities, Safety Car). Dal dev e dalla community: regole su pit, Durable, upgrade rischiosi, difficoltà.</p>
+          <p>Sono stime: i secondi al giro per pista, la vita delle gomme in giri, la % di ritmo di ogni gomma, i pesi delle carte e l'effetto esatto di Sensor Quality e Cooling. Correggili nella scheda Dati man mano che li verifichi.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ DATI DEFAULT ============ */
+const DEFAULT = {
+cars:[
+ {id:"formula",name:"Formula",top:54,corner:68,engine:54,brake:79,light:100,speed:0.94,wear:3,wet:3,fragile:3,note:"Leggerissima, frena bene: equilibrata"},
+ {id:"f_classic",name:"Classic Formula",top:46,corner:48,engine:51,brake:37,light:68,speed:1.0,wear:3,wet:2,fragile:4,note:"Frena male, scivola: pilota costante e grip"},
+ {id:"f_modern",name:"Modern Formula",top:100,corner:100,engine:100,brake:100,light:96,speed:0.85,wear:4,wet:3,fragile:3,note:"100 ovunque: la più veloce sul giro, consuma gomme"},
+ {id:"endurance",name:"Endurance",top:67,corner:53,engine:56,brake:35,light:67,speed:0.97,wear:2,wet:4,fragile:2,note:"Veloce in rettilineo, frena male, stint lunghi"},
+ {id:"supercar",name:"Supercar",top:48,corner:70,engine:37,brake:44,light:79,speed:0.98,wear:2,wet:4,fragile:2,note:"Poca potenza, buona in curva, gomme durano"},
+],
+tracks:[
+ {id:"oval",name:"Oval (Florida Stadium)",lapSec:16,wearMult:0.88,fuelLap:16,lapLen:1.5,deg:3,power:5,aero:1,overtake:5,kerbs:1,sc:4,pitSec:14,draft:5,street:0,note:"Solo rettilinei: potenza, drag, scia"},
+ {id:"japan_short",name:"Japan Short",lapSec:24,wearMult:1.0,fuelLap:20,lapLen:2,deg:2,power:3,aero:3,overtake:3,kerbs:3,sc:2,pitSec:20,draft:2,street:0,note:"Corta: gomma morbida e zero pit"},
+ {id:"manhattan",name:"Manhattan",lapSec:30,wearMult:1.0,fuelLap:22,lapLen:2.5,deg:2,power:2,aero:2,overtake:1,kerbs:3,sc:5,pitSec:16,draft:2,street:1,note:"Cittadino: muri, frenate, safety car"},
+ {id:"florida",name:"Florida (road)",lapSec:34,wearMult:1.0,fuelLap:23,lapLen:3,deg:3,power:4,aero:2,overtake:4,kerbs:2,sc:3,pitSec:18,draft:4,street:1,note:"Rettilinei lunghi e chicane"},
+ {id:"california",name:"California",lapSec:34,wearMult:1.0,fuelLap:23,lapLen:3,deg:3,power:2,aero:4,overtake:2,kerbs:5,sc:3,pitSec:20,draft:2,street:0,note:"Saliscendi, cordoli alti"},
+ {id:"melbourne",name:"Melbourne",lapSec:36,wearMult:1.0,fuelLap:24,lapLen:3.2,deg:3,power:3,aero:3,overtake:3,kerbs:3,sc:3,pitSec:20,draft:3,street:1,note:"Semi-cittadino bilanciato"},
+ {id:"netherlands",name:"Netherlands",lapSec:40,wearMult:1.0,fuelLap:25,lapLen:3.6,deg:4,power:2,aero:4,overtake:2,kerbs:4,sc:3,pitSec:22,draft:2,street:0,note:"Curvoni veloci, difficile sorpassare"},
+ {id:"nuremberg",name:"Nuremberg",lapSec:42,wearMult:1.0,fuelLap:26,lapLen:3.8,deg:4,power:3,aero:4,overtake:3,kerbs:5,sc:4,pitSec:22,draft:3,street:0,note:"Cordoli aggressivi, safety car frequenti"},
+ {id:"japan",name:"Japan",lapSec:44,wearMult:1.0,fuelLap:26,lapLen:4,deg:4,power:3,aero:5,overtake:2,kerbs:3,sc:2,pitSec:24,draft:2,street:0,note:"Tecnica e lunga, carico aerodinamico"},
+ {id:"lemans",name:"Le Mans",lapSec:50,wearMult:1.0,fuelLap:28,lapLen:5,deg:3,power:5,aero:3,overtake:4,kerbs:2,sc:3,pitSec:22,draft:5,street:0,note:"Rettilinei infiniti: potenza e drag"},
+],
+weathers:[
+ {id:"sun",name:"Sole pieno",wet:0,wet2:0,change:0,wear:5,note:"Asfalto caldo: massimo consumo"},
+ {id:"pcloud",name:"Leggermente nuvoloso",wet:0,wet2:0,change:0,wear:2,note:"Consumo minimo"},
+ {id:"cloud",name:"Coperto",wet:0,wet2:0,change:0,wear:3,note:"Neutro"},
+ {id:"dry_to_light",name:"Asciutto → pioggia leggera (a metà)",wet:0,wet2:2,change:50,wear:3,note:"Arriva pioggia leggera: territorio Golden"},
+ {id:"dry_to_rain",name:"Asciutto → pioggia forte (a metà)",wet:0,wet2:4,change:50,wear:3,note:"Parti asciutto, arriva la pioggia"},
+ {id:"drizzle",name:"Pioggia leggera",wet:2,wet2:2,change:0,wear:2,note:"Light rain: Golden è la gomma giusta"},
+ {id:"rain",name:"Pioggia forte",wet:4,wet2:4,change:0,wear:2,note:"Heavy rain: Wet"},
+ {id:"storm",name:"Temporale",wet:5,wet2:5,change:0,wear:2,note:"Bagnato pesante, safety car probabile"},
+ {id:"rain_to_dry",name:"Pioggia forte → asciutto (a metà)",wet:4,wet2:0,change:50,wear:3,note:"Parti bagnato, si asciuga"},
+],
+tires:[
+ {id:"standard",avail:1,name:"Standard",color:"#9AA0A6",pace:0,life:5.2,fuelMul:1.0,accel:0,corner:0,dur:85,rain:15,wet:2,xp:0,boost:0,traffic:0,regen:0,note:"Baseline. Handles slightly better in wet conditions"},
+ {id:"fast",avail:1,name:"Fast",color:"#E23B3B",pace:-2.2,life:3.0,fuelMul:1.0,accel:60,corner:40,dur:35,rain:5,wet:1,xp:1,boost:0,traffic:3,regen:0,note:"Fastest, shortest lifespan. Wears slower while battling. XP per overtake"},
+ {id:"durable",avail:1,name:"Durable",color:"#3B8FD9",pace:1.6,life:10,fuelMul:0.9,accel:-10,corner:-10,dur:100,rain:5,wet:1,xp:1,boost:1,traffic:0,regen:3,note:"Longest lasting. Gain tire life, fuel and XP if others pit. Recharges boost every lap"},
+ {id:"boost",avail:1,name:"Boost",color:"#E07A1F",pace:-1.2,life:4.5,fuelMul:1.3,accel:40,corner:20,dur:60,rain:5,wet:1,xp:0,boost:3,traffic:0,regen:0,note:"Significantly enhances Fuel Performance / Party Mode strength and fuel consumption"},
+ {id:"experimental",avail:1,name:"Experimental",color:"#9B3FD6",pace:3,life:3.1,fuelMul:1.0,accel:-20,corner:-20,dur:55,rain:5,wet:1,xp:3,boost:0,traffic:0,regen:0,note:"Second slowest. Significantly increased XP for traversing the track"},
+ {id:"golden",avail:1,name:"Golden",color:"#D4AF37",pace:0.5,life:4.5,fuelMul:1.1,accel:20,corner:20,dur:60,rain:60,wet:2,xp:0,boost:1,traffic:0,regen:0,note:"Increases golden upgrade duration. Great in light rain. Enhances boost and fuel moderately"},
+ {id:"wet",avail:1,name:"Wet",color:"#2D5BE0",pace:9,life:5.5,fuelMul:1.0,accel:-40,corner:-30,dur:65,rain:100,wet:5,xp:1,boost:0,traffic:0,regen:0,note:"Fastest during heavy rain. More XP the harder it rains. Degrades fast on dry"},
+],
+diffs:[
+ {id:"easy",name:"Easy",pace:4,agg:1,note:"Bot lenti e poco aggressivi"},
+ {id:"normal",name:"Normal",pace:1.5,agg:2,note:"Riferimento"},
+ {id:"hard",name:"Hard",pace:0,agg:3,note:"Indurita nella 0.83.7"},
+ {id:"extreme",name:"Extreme",pace:-1.5,agg:4,note:"In riaddestramento: se attiva, bot al limite"},
+],
+perks:[
+ {id:"engine",name:"Engine Power",cat:"Speed",color:"#E23B3B",mode:"all",base:4,power:5,aero:0,grip:1,life:0,wet:0,ovt:2,def:1,pit:0,boost:0,note:"+1% potenza motore"},
+ {id:"drag",name:"Drag Reduction",cat:"Speed",color:"#E23B3B",mode:"all",base:3,power:5,aero:-1,grip:0,life:0,wet:-1,ovt:3,def:1,pit:0,boost:1,note:"+8% velocità di punta sui rettilinei"},
+ {id:"grip",name:"Tire Grip",cat:"Speed",color:"#E23B3B",mode:"all",base:4,power:1,aero:1,grip:5,life:0,wet:3,ovt:2,def:1,pit:0,boost:0,note:"+2% frenata e accelerazione"},
+ {id:"turbo",name:"Turbocharger",cat:"Speed",color:"#E23B3B",mode:"all",base:3,power:3,aero:0,grip:1,life:0,wet:0,ovt:3,def:1,pit:0,boost:0,note:"+22% accelerazione a bassa velocità: uscite da curve lente, cittadini"},
+ {id:"traction",name:"Traction Control",cat:"Cornering",color:"#3DB56A",mode:"all",base:2,power:0,aero:0,grip:3,life:1,wet:4,ovt:0,def:1,pit:0,boost:0,note:"−13% pattinamento: bagnato e partenze"},
+ {id:"downforce",name:"Downforce",cat:"Cornering",color:"#3DB56A",mode:"all",base:3,power:-1,aero:5,grip:2,life:1,wet:3,ovt:0,def:1,pit:0,boost:0,note:"+2% carico"},
+ {id:"weight",name:"Weight Reduction",cat:"Cornering",color:"#3DB56A",mode:"all",base:4,power:2,aero:1,grip:2,life:2,wet:1,ovt:1,def:1,pit:0,boost:0,note:"+2% velocità generale: buona ovunque"},
+ {id:"suspension",name:"Suspension",cat:"Cornering",color:"#3DB56A",mode:"all",base:2,power:0,aero:2,grip:2,life:1,wet:1,ovt:0,def:0,pit:0,boost:0,note:"+2% reattività in curva, traiettorie strette"},
+ {id:"tiresave",name:"Tire Saving",cat:"Utility",color:"#2F7FE0",mode:"all",base:2,power:0,aero:0,grip:0,life:5,wet:1,ovt:0,def:0,pit:0,boost:0,note:"Allunga gli stint, può togliere un pit"},
+ {id:"pit",name:"Pit Speed",cat:"Utility",color:"#2F7FE0",mode:"all",base:2,power:0,aero:0,grip:0,life:0,wet:0,ovt:0,def:0,pit:5,boost:0,note:"Se pitti, è il n.1"},
+ {id:"sensor",name:"Sensor Quality",cat:"Utility",color:"#2F7FE0",mode:"all",base:1,power:0,aero:0,grip:1,life:1,wet:2,ovt:0,def:2,pit:0,boost:0,note:"Pilota più preciso (stima)"},
+ {id:"cooling",name:"Cooling",cat:"Utility",color:"#2F7FE0",mode:"all",base:1,power:1,aero:0,grip:0,life:2,wet:0,ovt:0,def:0,pit:0,boost:1,note:"Gomme/motore più freschi: sole pieno (stima)"},
+ {id:"boostcap",name:"Boost Capacity",cat:"Boosting",color:"#E07A1F",mode:"electric",base:2,power:2,aero:0,grip:0,life:0,wet:0,ovt:3,def:1,pit:0,boost:4,note:"Più boost per sorpasso"},
+ {id:"boostsector",name:"Boost Per Sector",cat:"Boosting",color:"#E07A1F",mode:"electric",base:2,power:2,aero:0,grip:0,life:0,wet:0,ovt:2,def:1,pit:0,boost:4,note:"Boost costante ogni settore"},
+ {id:"recharge",name:"Recharge Speed",cat:"Boosting",color:"#E07A1F",mode:"electric",base:2,power:2,aero:0,grip:0,life:0,wet:0,ovt:2,def:1,pit:0,boost:5,note:"Il migliore dei boost elettrici: più boost per giro"},
+ {id:"overspeed",name:"Overspeed",cat:"Boosting",color:"#E07A1F",mode:"electric",base:2,power:3,aero:0,grip:0,life:0,wet:0,ovt:3,def:0,pit:0,boost:3,note:"Boost più potente in rettilineo"},
+ {id:"fuelcap",name:"Fuel Capacity",cat:"Fuel",color:"#9B3FD6",mode:"fuel",base:1.5,power:1,aero:0,grip:0,life:0,wet:0,ovt:2,def:1,pit:0,boost:4,note:"Serbatoio più grande = più boost tra un pit e l'altro"},
+ {id:"fueleff",name:"Fuel Efficiency",cat:"Fuel",color:"#9B3FD6",mode:"fuel",base:1.5,power:1,aero:0,grip:0,life:0,wet:0,ovt:1,def:1,pit:0,boost:4,note:"Consuma meno: fondamentale con zero pit"},
+ {id:"fuelperf",name:"Fuel Performance",cat:"Fuel",color:"#9B3FD6",mode:"fuel",base:2,power:3,aero:0,grip:0,life:0,wet:0,ovt:3,def:1,pit:0,boost:4,note:"Boost più forte; le gomme Boost lo amplificano"},
+ {id:"refuel",name:"Refuel Speed",cat:"Fuel",color:"#9B3FD6",mode:"fuel",base:1,power:0,aero:0,grip:0,life:0,wet:0,ovt:0,def:0,pit:3,boost:1,note:"Pit più corto se rifornisci"},
+ {id:"goldendur",name:"Golden Upgrade Duration",cat:"Golden",color:"#D4AF37",mode:"all",base:2,power:1,aero:1,grip:1,life:1,wet:0,ovt:0,def:0,pit:0,boost:1,note:"Allunga gli upgrade temporanei (facility)"},
+ {id:"xpgain",name:"XP Gain",cat:"Golden",color:"#D4AF37",mode:"all",base:3,power:0,aero:0,grip:0,life:0,wet:0,ovt:0,def:0,pit:0,boost:0,note:"Più carte dopo: vale solo nella prima metà gara"},
+]};
+const KEY="bsc_pitwall_v3";
+let D = load();
+let S = {car:D.cars[0].id, track:D.tracks[0].id, weather:D.weathers[0].id, laps:18, cpu:11, diff:"normal", boost:"fuel", xp:105, tireWear:100, fuelCons:100, grid:12, assist:"off", start:"free"};
+
+function load(){ try{const j=localStorage.getItem(KEY); if(j){const o=JSON.parse(j); if(o.cars&&o.tracks&&o.weathers&&o.tires&&o.perks&&o.diffs) return o;}}catch(e){} return JSON.parse(JSON.stringify(DEFAULT)); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(D)); document.getElementById("dataState").textContent="dati: personalizzati";}catch(e){} }
+const byId=(arr,id)=>arr.find(x=>x.id===id)||arr[0];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const n=v=>Number(v)||0;
+const fmt=s=>{const m=Math.floor(s/60),r=s-m*60;return m>0?`${m}:${r.toFixed(1).padStart(4,"0")}`:r.toFixed(1)+"s";};
+const sgn=v=>(v>=0?"+":"")+v.toFixed(1)+"s";
+
+/* ============ MOTORE ============ */
+function ctx(car0,track,w,diff){
+  const car=Object.assign({},car0,{power:1+n(car0.engine)/25,aero:1+n(car0.corner)/25});
+  const traffic=clamp(S.cpu/11,0,2);            // 1 = griglia piena
+  return {car,track,w,diff,laps:Math.max(1,Math.round(S.laps)),traffic,behind:clamp((S.grid-1)/Math.max(1,S.cpu),0,1),
+          xpMod:S.xp/100,wearMod:S.tireWear/100,fuelMod:S.fuelCons/100,fuel:S.boost==="fuel"};
+}
+/* giri che una gomma regge in questa combo */
+function tireLife(t,c,wetLvl){
+  const wearF=(n(c.track.deg)/3)**0.5*(n(c.car.wear)/3)**0.4*(n(c.w.wear)/3)**0.4*(n(c.track.lapLen)/3)**0.3*(n(c.track.wearMult)||1);
+  let life=n(t.life)/Math.max(0.2,wearF)/Math.max(0.2,c.wearMod);
+  if(n(t.traffic)>0) life*=1+n(t.traffic)*0.06*c.traffic;                 // Fast: consuma meno nel traffico
+  if(n(t.regen)>0) life*=1+n(t.regen)*0.05*c.traffic;                     // Durable: recupera quando gli altri pittano
+  if(wetLvl>0&&n(t.wet)<3) life*=0.8;                                      // slick sul bagnato si sfaldano
+  if(wetLvl===0&&n(t.wet)>=5) life*=0.45;                                  // Wet sull'asciutto si distruggono
+  if(n(c.track.kerbs)>=4&&n(c.car.fragile)>=3) life*=0.92;
+  return Math.max(1,life);
+}
+/* giri che un pieno di benzina regge con questa gomma */
+function fuelRange(t,c){
+  if(!c.fuel) return Infinity;
+  const perLap=n(c.track.fuelLap)*(n(t.fuelMul)||1)*c.fuelMod*(0.85+n(c.car.engine)/100*0.3);
+  return perLap>0?100/perLap:Infinity;
+}
+/* giri massimi di uno stint = min(gomma, benzina) */
+function stintCap(t,c,wetLvl){ return Math.min(tireLife(t,c,wetLvl),fuelRange(t,c)); }
+/* secondi al giro con questa gomma (senza upgrade) */
+function lapTime(t,c,wetLvl,afterPit,progress){
+  progress=progress==null?0.5:progress;
+  const base=n(c.track.lapSec)*(n(c.car.speed)||1);
+  let pct=n(t.pace);
+  const wet=wetLvl/5;
+  // bagnato: gomme inadatte pagano tantissimo, gomme da bagnato guadagnano
+  const shortfall=Math.max(0,wetLvl-n(t.wet))/5;
+  pct+=shortfall*40*Math.sqrt(wet)+(wet>0&&n(t.wet)<=1?6:0);
+  pct-=n(t.wet)*wet*4;                                                      // wet 5 in pioggia 5: -20% → compensa il +9 base
+  if(t.id==="golden"&&wetLvl>=1&&wetLvl<=2) pct-=3;                          // Golden: great in light rain
+  if(t.id==="standard"&&wetLvl>0) pct-=1;                                    // Standard: slightly better in wet
+  if(wet>0&&n(t.wet)>=3) pct+=wet*(5-n(c.car.wet))*0.8;                     // auto scarsa sul bagnato
+  // boost: con la benzina serve un pit per avere il serbatoio pieno
+  const boostAvail=(c.fuel?(afterPit?1:0.45)/Math.max(0.3,c.fuelMod):0.85)*(1+n(t.regen)*0.05);
+  // gomme Boost: la sinergia cresce con gli upgrade accumulati (progresso gara) e con i rettilinei
+  pct-=n(t.boost)*(0.25+0.45*progress*c.xpMod)*boostAvail*(0.7+0.06*n(c.track.power));
+  pct-=n(c.track.draft)*0.15*Math.min(1,c.traffic);                         // scia
+  return base*(1+pct/100);
+}
+/* valore XP di uno stint: più carte = più veloce nei giri restanti */
+function xpValue(t,lapsIn,lapsAfter,c,wetLvl){
+  // solo l'XP in più rispetto a tutti gli altri, convertito in secondi guadagnati nei giri restanti
+  let extra=0;
+  if(t.id==="experimental") extra+=n(t.xp)*0.25;
+  else if(t.id==="fast") extra+=0.12*c.behind*(n(c.track.overtake)/5);        // XP per sorpasso
+  else if(t.id==="durable") extra+=0.10*Math.min(1,c.traffic);                // XP quando gli altri pittano
+  else if(t.id==="wet") extra+=0.08*(wetLvl||0)/5;                             // XP con la pioggia
+  else extra+=n(t.xp)*0.08;
+  return extra*c.xpMod*lapsIn*lapsAfter*n(c.track.lapSec)*0.0012;
+}
+/* miglior sequenza di stint per un segmento di gara */
+function solve(lapsTotal,pool,c,wetLvl,lapsBefore,startedFresh,forceFirst,firstCap){
+  // programmazione dinamica sui giri: best[i] = costo minimo per coprire i giri
+  const L=lapsTotal; const best=new Array(L+1).fill(Infinity); const prev=new Array(L+1).fill(null); best[0]=0;
+  const info=pool.filter(t=>n(t.avail)!==0||t.id==="standard").map(t=>({t,cap:stintCap(t,c,wetLvl)}));
+  for(let i=0;i<L;i++){ if(best[i]===Infinity) continue;
+    for(const x of info){ const first=i===0;
+      if(first&&forceFirst&&x.t.id!==forceFirst) continue;
+      const capHere=(first&&firstCap!=null)?firstCap:x.cap;
+      const maxL=Math.max(1,Math.floor(capHere*(1.02)));
+      const lt=lapTime(x.t,c,wetLvl,first?!startedFresh:true,(lapsBefore+i)/c.laps);
+      for(let l=1;l<=maxL&&i+l<=L;l++){
+        const cost=l*lt+(first?0:n(c.track.pitSec))-xpValue(x.t,l,Math.max(0,c.laps-(lapsBefore+i+l)),c,wetLvl);
+        if(best[i]+cost<best[i+l]-1e-9){best[i+l]=best[i]+cost;prev[i+l]={i,x,l};}
+      }}}
+  if(best[L]===Infinity) return null;
+  const stints=[]; let k=L; let time=0,xp=0;
+  while(k>0){const p=prev[k];stints.unshift({t:p.x.t,laps:p.l,from:lapsBefore+p.i+1,to:lapsBefore+k,cap:(p.i===0&&firstCap!=null)?firstCap:p.x.cap});k=p.i;}
+  stints.forEach((s,i)=>{time+=s.laps*lapTime(s.t,c,wetLvl,i===0?!startedFresh:true,(s.from-1)/c.laps)+(i>0?n(c.track.pitSec):0);xp+=xpValue(s.t,s.laps,Math.max(0,c.laps-s.to),c,wetLvl);});
+  return {stints,time,xp,total:best[L],stops:stints.length-1};
+}
+function planFor(car,track,w,diff){
+  const c=ctx(car,track,w,diff);
+  const dryPool=D.tires.filter(t=>n(t.wet)<3), wetPool=D.tires.filter(t=>n(t.wet)>=3);
+  const wet1=n(w.wet), wet2=n(w.wet2), change=n(w.change);
+  const pool=t=>t>=3?wetPool:(t>0?D.tires:dryPool);
+  const force=wl=>(S.start==="std"&&wl<3&&D.tires.some(t=>t.id==="standard"))?"standard":null;
+  let res;
+  if(change>0&&change<100&&wet1!==wet2){
+    const l1=Math.max(1,Math.round(c.laps*change/100)), l2=c.laps-l1;
+    const p1=solve(l1,pool(wet1),c,wet1,0,true,force(wet1)), p2=solve(l2,pool(wet2),c,wet2,l1,false);
+    res={stints:[...p1.stints,...p2.stints],time:p1.time+p2.time+n(track.pitSec),xp:p1.xp+p2.xp,stops:p1.stops+p2.stops+1,weatherPit:true};
+    res.total=res.time-res.xp;
+  } else {
+    res=solve(c.laps,pool(wet1),c,wet1,0,true,force(wet1));
+  }
+  // riferimento CPU: Standard → Durable (o wet) con ritmo della difficoltà
+  const cpu=cpuRef(c,wet1,wet2,change);
+  res.cpuTime=cpu; res.margin=cpu-res.total;
+  res.c=c;
+  return res;
+}
+function cpuRef(c,wet1,wet2,change){
+  // bot: stessa simulazione, ma senza pianificare l'XP (niente Experimental/Gold) e con il ritmo della difficoltà
+  const c2=Object.assign({},c,{xpMod:0});
+  const dry=D.tires.filter(t=>n(t.wet)<3&&t.id!=="experimental"), wetP=D.tires.filter(t=>n(t.wet)>=3);
+  const pool=x=>x>=3?wetP:(x>0?[...dry,...wetP]:dry);
+  const force=wl=>(S.start==="std"&&wl<3&&D.tires.some(t=>t.id==="standard"))?"standard":null;
+  let total;
+  if(change>0&&change<100&&wet1!==wet2){const l1=Math.max(1,Math.round(c.laps*change/100));const p1=solve(l1,pool(wet1),c2,wet1,0,true,force(wet1)),p2=solve(c.laps-l1,pool(wet2),c2,wet2,l1,false);total=(p1?p1.total:0)+(p2?p2.total:0)+n(c.track.pitSec);}
+  else {const p=solve(c.laps,pool(wet1),c2,wet1,0,true,force(wet1));total=p?p.total:0;}
+  return total*(1+n(c.diff.pace)/100);   // ritmo positivo = bot più lenti
+}
+function rankPerks(p){
+  const c=p.c, track=c.track, car=c.car, w=c.w, diff=c.diff;
+  const wet=Math.max(n(w.wet),n(w.wet2))/5; const stops=p.stops;
+  const boostTires=p.stints.some(s=>s.t.id==="boost");
+  const fuelLimited=c.fuel&&p.stints.some(s=>fuelRange(s.t,c)<tireLife(s.t,c,Math.max(n(w.wet),0)));
+  const wants={
+    power:(n(track.power)/5)*(0.6+n(car.power)/5*0.6)*(1-wet*0.5),
+    aero:(n(track.aero)/5)*(0.6+n(car.aero)/5*0.6)+wet*0.4,
+    grip:0.45+(n(track.deg)/5)*0.4+(5-n(track.overtake))/5*0.3+wet*0.3,
+    life:(stops>0?0.7:0.15)+(n(car.wear)/5)*0.2+(c.laps/40)*0.3,
+    wet:wet*1.3+(n(w.wet2)>n(w.wet)?0.4:0)+(n(car.wet)<=2?wet*0.4:0),
+    ovt:c.behind*1.1+(5-n(track.overtake))/5*0.3+n(diff.agg)*0.08,
+    def:(1-c.behind)*(0.6+n(diff.agg)*0.12),
+    pit:stops>0?1.3+(n(track.pitSec)/24)*0.6+(stops>1?0.4:0):0,
+    boost:(c.fuel?(stops>0?0.55:0.25):0.5)+(boostTires?0.45:0)+(n(track.power)/5)*0.25+(n(track.draft)/5)*0.15,
+    kerb:(n(track.kerbs)/5)*(n(car.fragile)/5),
+    sc:(n(track.sc)/5)*0.3+(n(track.street)?0.3:0)
+  };
+  const out=D.perks.filter(k=>!k.mode||k.mode==="all"||(k.mode==="fuel")===c.fuel).map(k=>{
+    let s=n(k.base)*0.6;
+    s+=n(k.power)*wants.power+n(k.aero)*wants.aero+n(k.grip)*wants.grip+n(k.life)*wants.life+n(k.wet)*wants.wet+n(k.ovt)*wants.ovt+n(k.def)*wants.def+n(k.pit)*wants.pit+n(k.boost)*wants.boost*0.75;
+    if(k.id==="suspension") s+=wants.kerb*6;
+    if(k.id==="brakes") s+=wants.sc*4;
+    if(k.id==="skill") s+=wants.kerb*3+wants.sc*3+n(diff.agg)*0.4;
+    if(k.id==="pit"&&stops===0) s=Math.min(s,1);
+    if((k.id==="fueleff"||k.id==="fuelcap")&&stops===0) s*=1.2;
+    if((k.id==="fueleff"||k.id==="fuelcap")&&fuelLimited) s*=1.8;
+    if(k.id==="refuel"&&fuelLimited&&stops>0) s*=1.6;
+    if(k.id==="tiresave"&&fuelLimited) s*=0.6;
+    if(k.id==="refuel"&&stops===0) s=Math.min(s,1);
+    if(k.id==="xpgain") s*=(c.laps>=15?1.3:0.8);
+    if(k.id==="cooling") s*=(0.7+n(w.wear)/5*0.6);
+    if(k.id==="turbo") s*=(0.8+(n(track.street)?0.3:0)+(5-n(track.power))*0.05);
+    const r=[];
+    if(n(k.power)>=4&&wants.power>0.7) r.push("pista da potenza");
+    if(n(k.aero)>=4&&wants.aero>0.8) r.push("pista da carico");
+    if(n(k.grip)>=4&&wants.grip>1) r.push("serve grip in curva");
+    if(n(k.life)>=4&&stops>0) r.push("può togliere un pit");
+    if(n(k.wet)>=3&&wet>0) r.push("bagnato");
+    if(n(k.ovt)>=3&&c.behind>0.5) r.push("devi rimontare");
+    if(n(k.def)>=3&&c.behind<0.4) r.push("sei davanti: difendi");
+    if(k.id==="pit"&&stops>0) r.push(`${stops} pit programmati`);
+    if(k.id==="pit"&&stops===0) r.push("nessun pit: inutile");
+    if(n(k.boost)>=3&&boostTires) r.push("sinergia con gomme Boost");
+    if(n(k.boost)>=3&&c.fuel&&stops===0) r.push("benzina senza pit: boost limitato");
+    if((k.id==="fueleff"||k.id==="fuelcap")&&stops===0) r.push("zero pit: un solo serbatoio");
+    if((k.id==="fueleff"||k.id==="fuelcap")&&fuelLimited) r.push("stint limitati dalla benzina: allunga lo stint");
+    if(k.id==="refuel"&&fuelLimited&&stops>0) r.push("rifornisci a ogni pit");
+    if(k.id==="tiresave"&&fuelLimited) r.push("inutile finché comanda la benzina");
+    if(k.id==="xpgain") r.push(c.laps>=15?"gara lunga: prendilo presto":"gara corta: rende poco");
+    if(k.id==="turbo"&&n(track.street)) r.push("uscite da curve lente");
+    if(k.id==="suspension"&&wants.kerb>0.5) r.push("cordoli + auto fragile");
+    if(k.id==="brakes"&&wants.sc>0.4) r.push("cittadino / staccate");
+    if(n(diff.agg)>=3&&n(k.def)>=3) r.push("bot aggressivi");
+    return {k,s,reasons:r};
+  }).sort((a,b)=>b.s-a.s);
+  const max=out[0].s;
+  out.forEach(o=>{o.tier=o.s>=max*0.8?"S":o.s>=max*0.58?"A":o.s>=max*0.35?"B":"C";});
+  return out;
+}
+
+/* ============ RENDER ============ */
+const $=s=>document.querySelector(s);
+function fillSelect(id,arr,cur){const el=$(id);el.innerHTML=arr.map(x=>`<option value="${x.id}" ${x.id===cur?"selected":""}>${esc(x.name)}</option>`).join("");}
+function esc(s){return String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function tireHTML(t){return `<span class="tireTag"><span class="dot" style="--tc:${t.color}"></span>${esc(t.name)}</span>`;}
+function seqText(p){const out=[];p.stints.forEach(s=>{if(!out.length||out[out.length-1]!==s.t.name)out.push(s.t.name);});return out.join(" → ");}
+
+function render(){
+  for(const [k,coll] of [["car","cars"],["track","tracks"],["weather","weathers"],["diff","diffs"]]) if(!D[coll].find(x=>x.id===S[k])) S[k]=D[coll][0].id;
+  fillSelect("#selCar",D.cars,S.car); fillSelect("#selTrack",D.tracks,S.track); fillSelect("#selWeather",D.weathers,S.weather); fillSelect("#selDiff",D.diffs,S.diff);
+  const car=byId(D.cars,S.car),track=byId(D.tracks,S.track),w=byId(D.weathers,S.weather),diff=byId(D.diffs,S.diff);
+  const p=planFor(car,track,w,diff); const perks=rankPerks(p); const c=p.c;
+
+  const first=p.stints[0];
+  $("#bestTire").innerHTML=tireHTML(first.t);
+  $("#bestTireWhy").textContent=`${first.t.note||""} — regge ≈${first.cap.toFixed(0)} giri qui, stint 1: giri ${first.from}–${first.to}`;
+  const mcls=p.margin>=0?"pos":"neg";
+  $("#stops").innerHTML=`${p.stops} <small>pit</small> <span class="margin ${mcls}" style="font-size:22px;margin-left:10px">${sgn(p.margin)}</span>`;
+  $("#stopsWhy").innerHTML=`${esc(seqText(p))} · gara ≈ ${fmt(p.total)} · CPU ${esc(diff.name)} ≈ ${fmt(p.cpuTime)}. ${p.margin>=8?"Margine comodo: gestisci.":p.margin>=0?"Margine sottile: conta ogni carta.":"Sei sotto: serve il piano perk e un pit fuori sincrono."}`;
+  $("#topPerks").innerHTML=perks.slice(0,4).map((o,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span class="tier ${o.tier}">${i+1}</span><b style="color:${o.k.color}">●</b> ${esc(o.k.name)} <span class="hint">${esc(o.reasons[0]||"")}</span></div>`).join("");
+
+  // stint
+  $("#stintBar").innerHTML=p.stints.map(s=>`<div style="--tc:${s.t.color};flex:${s.laps}">${esc(s.t.name)}<small>${s.laps}g</small></div>`).join("");
+  $("#stintTable").innerHTML=`<tr><th>Stint</th><th>Gomma</th><th>Giri</th><th>Vita max</th><th>Sec/giro</th><th>Pit dopo</th></tr>`+p.stints.map((s,i)=>{const wl=(n(w.change)>0&&s.from>Math.round(c.laps*n(w.change)/100))?n(w.wet2):n(w.wet);return `<tr><td class="mono">${i+1}</td><td>${tireHTML(s.t)}</td><td class="mono">${s.from}–${s.to} (${s.laps})</td><td class="mono">${s.cap.toFixed(1)}</td><td class="mono">${lapTime(s.t,c,wl,i>0,(s.from-1)/c.laps).toFixed(2)}</td><td class="mono">${i<p.stints.length-1?"giro "+s.to+" (−"+n(track.pitSec)+"s)":"—"}</td></tr>`;}).join("");
+  const notes=[];
+  if(c.fuel&&p.stints.some(s=>fuelRange(s.t,c)<tireLife(s.t,c,n(w.wet)))) notes.push("⛽ Gli stint sono limitati dalla benzina, non dalle gomme: Fuel Efficiency / Fuel Capacity allungano lo stint e tolgono pit; le gomme Boost bevono di più. Pitta prima che la barra viola arrivi a 0: a secco l'auto rallenta.");
+  if(p.stops===0) notes.push("Nessun pit: Pit Speed vale zero, prendi potenza/grip. Con la benzina il boost non si ricarica: usalo solo per il sorpasso decisivo.");
+  else notes.push(`Pitta al giro ${p.stints[0].to}: un giro prima o dopo del gruppo (fuori sincrono), mai insieme a tutti.`);
+  if(p.weatherPit) notes.push(`Cambio meteo al ${n(w.change)}%: il pit per le gomme da ${n(w.wet2)>n(w.wet)?"bagnato":"asciutto"} è già contato. Entra al primo giro davvero ${n(w.wet2)>n(w.wet)?"bagnato":"asciutto"}, non alla prima goccia.`);
+  if(p.stints.some(s=>n(s.t.boost)>0)) notes.push(c.fuel?"Gomme Boost montate al pit = serbatoio pieno: è lì che fai il giro veloce e i sorpassi.":"Gomme Boost: tieni il boost carico per i rettilineo dopo le curve lente.");
+  if(p.stints.some(s=>s.t.id==="experimental")) notes.push("Experimental nel primo stint: accetti ritmo lento per avere 2–4 carte in più negli stint veloci. Ha senso solo se non perdi il gruppo.");
+  if(p.stints.some(s=>s.t.id==="durable")) notes.push("Le Durable recuperano quando gli altri pittano: nel finale sei tu quello che non entra.");
+  if(p.stints.some(s=>s.t.id==="fast")&&c.traffic>=0.7) notes.push("Fast nel traffico: resta nel gruppo, da sola in pista consuma il 20% in più di quanto stimato.");
+  if(n(track.kerbs)>=4&&n(car.fragile)>=3) notes.push("Cordoli aggressivi con questa classe: rischio spin, Suspension/Consistency salgono di valore.");
+  if(n(diff.agg)>=3) notes.push(`Bot ${diff.name}: difendono e attaccano. Se sei davanti, Defensive Driving diventa una S; se sei dietro, il sorpasso lo fai con boost in scia, non in staccata.`);
+  if(S.assist==="on") notes.push("Assist gomme acceso: pitta da solo e tardi. Spegnilo per rispettare il piano.");
+  if(n(track.overtake)<=2) notes.push("Sorpassare è difficile: la posizione la fai con la strategia (undercut) più che in pista.");
+  notes.push("Concentra le carte in 1–2 categorie: ogni categoria sblocca la sua facility (Speed→Slipstream, Cornering→Aero Boost, Utility→Golden Tires, Fuel→Party Mode). Con Gold Levels Facilities attivo conviene ancora di più. Usa B (Ban Card) per togliere dal mazzo le carte della categoria che non ti serve.");
+  $("#planNotes").innerHTML=notes.map(x=>`<li>${esc(x)}</li>`).join("");
+
+  // confronto strategie: tutte le sequenze a 1-2 stint sull'asciutto/bagnato attuale
+  const wl=n(w.wet); const pool=wl>=3?D.tires.filter(t=>n(t.wet)>=3):(wl>0?D.tires:D.tires.filter(t=>n(t.wet)<3));
+  const alts=[]; const seen=new Set();
+  const av=pool.filter(t=>n(t.avail)!==0); const std=D.tires.find(t=>t.id==="standard");
+  const subsets=[];
+  av.forEach(x=>subsets.push([x])); for(let i=0;i<av.length;i++)for(let j=i+1;j<av.length;j++)subsets.push([av[i],av[j]]);
+  for(const sub of subsets){const pl=(S.start==="std"&&wl<3&&std&&!sub.includes(std))?[std,...sub]:sub;const r=solve(c.laps,pl,c,wl,0,true,(S.start==="std"&&wl<3&&std)?"standard":null);if(!r)continue;const key=r.stints.map(s=>s.t.id+s.laps).join("|");if(seen.has(key))continue;seen.add(key);alts.push(r);}
+  alts.sort((x,y)=>x.total-y.total);
+  const cpuRow={name:`CPU ${diff.name} (stessa strategia, senza pianificare l'XP, ritmo ${n(diff.pace)>=0?"+":""}${n(diff.pace)}%)`,total:p.cpuTime,cpu:true};
+  const rows=[...alts.slice(0,7),cpuRow].sort((x,y)=>x.total-y.total);
+  $("#altTable").innerHTML=`<tr><th>Strategia</th><th>Pit</th><th>Tempo gara</th><th>vs migliore</th></tr>`+rows.map(r=>`<tr${r.cpu?' style="color:var(--muted)"':""}><td>${r.cpu?esc(r.name):r.stints.map(s=>tireHTML(s.t)+` <span class="hint">${s.laps}g</span>`).join(" → ")}</td><td class="mono">${r.cpu?"~":r.stops}</td><td class="mono">${fmt(r.total)}</td><td class="mono ${r.total-rows[0].total<=0.05?"pos":""}">${(r.total-rows[0].total)<=0.05?"—":"+"+(r.total-rows[0].total).toFixed(1)+"s"}</td></tr>`).join("");
+
+  $("#tireTable").innerHTML=`<tr><th>Gomma</th><th>Sec/giro</th><th>Vita gomma (giri)</th><th>Benzina (giri)</th><th>Stint max</th><th>Stint interi</th><th>Note</th></tr>`+D.tires.map(t=>{const life=tireLife(t,c,wl),fr=fuelRange(t,c),cap=Math.min(life,fr);return `<tr><td>${tireHTML(t)}</td><td class="mono">${lapTime(t,c,wl,true,0.5).toFixed(2)}</td><td class="mono">${life.toFixed(1)} <span class="hint">(${(100/life).toFixed(0)}%/giro)</span></td><td class="mono">${fr===Infinity?"—":fr.toFixed(1)+" <span class=\"hint\">("+(100/fr).toFixed(0)+"%/giro)</span>"}</td><td class="mono ${fr<life?"neg":""}">${cap.toFixed(1)} ${fr<life?"⛽":""}</td><td class="mono">${cap>=c.laps?"tutta la gara":Math.ceil(c.laps/cap)+" stint"}</td><td class="hint">${esc(t.note||"")}</td></tr>`;}).join("");
+
+  const dots=v=>"●".repeat(clamp(Math.round(n(v)),0,5))+"○".repeat(5-clamp(Math.round(n(v)),0,5));
+  $("#profileL").innerHTML=`<b>Auto</b><span>${esc(car.name)} — ${esc(car.note||"")}</span><b>Stat</b><span class="mono">Top ${car.top} · Corner ${car.corner} · Engine ${car.engine} · Brake ${car.brake} · Light ${car.light}</span><b>Consumo gomme</b><span class="mono">${dots(car.wear)}</span><b>Bagnato</b><span class="mono">${dots(car.wet)}</span><b>Modificatori</b><span class="mono">XP ${S.xp}% · usura ${S.tireWear}% · carburante ${S.fuelCons}%</span><b>Usura pista</b><span class="mono">${(n(track.wearMult)||1).toFixed(2)}× (Race Details)</span><b>Difficoltà</b><span>${esc(diff.name)} — ${esc(diff.note||"")}</span><b>Boost</b><span>${c.fuel?"Benzina: ricarica solo al pit":"Elettrico: si ricarica in pista"}</span>`;
+  $("#profileR").innerHTML=`<b>Pista</b><span>${esc(track.name)} — ${esc(track.note||"")}</span><b>Giro base</b><span class="mono">${n(track.lapSec)}s · ${c.laps} giri ≈ ${fmt(n(track.lapSec)*c.laps)}</span><b>Degrado</b><span class="mono">${dots(track.deg)}</span><b>Rettilinei</b><span class="mono">${dots(track.power)}</span><b>Sorpassi facili</b><span class="mono">${dots(track.overtake)}</span><b>Cordoli</b><span class="mono">${dots(track.kerbs)}</span><b>Safety car</b><span class="mono">${dots(track.sc)}</span><b>Meteo</b><span>${esc(w.name)} — ${esc(w.note||"")}</span>`;
+
+  $("#perkTable").innerHTML=`<tr><th>#</th><th>Tier</th><th>Perk</th><th>Cat.</th><th>Valore</th><th>Motivo</th></tr>`+perks.map((o,i)=>`<tr><td class="mono">${i+1}</td><td><span class="tier ${o.tier}">${o.tier}</span></td><td><b style="color:${o.k.color}">●</b> ${esc(o.k.name)}</td><td class="hint">${esc(o.k.cat)}</td><td><div class="bar"><i style="width:${Math.round(o.s/perks[0].s*100)}%"></i></div></td><td class="hint">${esc(o.reasons.join(", ")||o.k.note||"")}</td></tr>`).join("");
+
+  // risky + boost
+  const behind=c.behind>0.5, tight=Math.abs(p.margin)<6;
+  $("#riskyBox").innerHTML=`<div class="rec">
+    <div>Rottura motore: <b>50%</b> se il tier è a 0, <b>35%</b> se già ≥1. Il dev: "usually a net-positive".</div>
+    <div><span class="flagD">${behind||p.margin<0?"Prendili":tight?"Solo con tier ≥1":"Evitali"}</span> ${behind||p.margin<0?"Sei dietro o sotto la CPU: ti serve varianza, un motore rotto non cambia molto un piazzamento fuori podio.":tight?"Margine sottile: accetta il rischio solo al 35% (tier già salito) e mai nell'ultimo terzo di gara.":"Sei davanti con margine: un 50% di DNF vale più di qualsiasi carta. Scegli la carta sicura."}</div>
+    <div class="hint">In una gara fatta per il record sul giro (non per vincere) prendili sempre.</div></div>`;
+  $("#boostBox").innerHTML=`<div class="rec">${c.fuel?`
+    <div><b>Benzina:</b> il boost è un serbatoio, non una batteria. Hai ${p.stops+1} "pieni" in questa gara (partenza + ogni pit).</div>
+    <div>Due tasti: <b>W Speed Boost</b> sui rettilinei, <b>Q Cornering Boost</b> nei curvoni; entrambi bevono dallo stesso serbatoio.</div>
+    <div>Usalo per: 1) il primo giro se parti dietro (${c.behind>0.5?"sì, è il tuo caso":"non è il tuo caso"}), 2) l'uscita dal pit per non perdere la posizione, 3) un sorpasso in scia sul rettilineo più lungo. Mai a spizzichi in curva.</div>
+    <div>${p.stops===0?"Zero pit: un solo serbatoio per tutta la gara. Fuel Efficiency e Boost Capacity valgono di più, e il boost si usa una volta sola, quando decide la gara.":"Prima di ogni pit svuota il serbatoio: al rientro è pieno comunque."}</div>`:`
+    <div><b>Elettrico:</b> si ricarica in pista, quindi usalo ogni giro sul rettilineo principale (uscita dall'ultima curva → staccata).</div>
+    <div>Recharge Speed batte Boost Capacity; W sui rettilinei, Q nei curvoni.</div>`}
+    <div class="hint">Spegni l'assist boost: toglie il superboost sui rettilinei.</div></div>`;
+
+  // matrice
+  if(document.getElementById('lvLap')&&typeof renderLive==='function'&&window.__liveInit) renderLive();
+  $("#matrixTitle").textContent=`Piano per ogni pista × meteo — ${car.name}, ${c.laps} giri, CPU ${diff.name}, boost ${c.fuel?"benzina":"elettrico"}`;
+  $("#matrixTable").innerHTML=`<tr><th>Pista</th>${D.weathers.map(x=>`<th>${esc(x.name)}</th>`).join("")}</tr>`+D.tracks.map(tr=>`<tr><td class="rowh">${esc(tr.name)}</td>${D.weathers.map(wx=>{const pp=planFor(car,tr,wx,diff);const top=rankPerks(pp)[0];return `<td class="${n(wx.wet)>0||n(wx.wet2)>0?"wetc":""}"><div class="cell"><b style="color:${pp.stints[0].t.color}">${esc(seqText(pp))}</b><span>${pp.stops} pit · <span class="${pp.margin>=0?"pos":"neg"}">${sgn(pp.margin)}</span> · ${esc(top.k.name)}</span></div></td>`;}).join("")}</tr>`).join("");
+
+  // oval calc
+  const oval=D.tracks.find(t=>/oval/i.test(t.name))||track;
+  const oc=ctx(D.cars.find(x=>x.id==="f_modern")||car,oval,byId(D.weathers,"pcloud")||w,diff);
+  const bt=D.tires.find(t=>t.id==="boost")||first.t;
+  const baseLap=lapTime(bt,oc,0,true,1);
+  const upgrades=Math.round(30*oc.xpMod);
+  const rec=baseLap*(1-upgrades*0.004)*(1-0.03);
+  $("#ovalCalc").innerHTML=`Stima con i tuoi dati: ${esc(oval.name)} giro base ${n(oval.lapSec)}s → gomme Boost con serbatoio pieno ≈ <b>${baseLap.toFixed(1)}s</b> → con ~${upgrades} upgrade (−0,4% l'uno) e scia (−3%) ≈ <b class="mono">${rec.toFixed(1)}s</b>. I tempi "Global" molto sotto questo valore sono tagli/tempi pre-patch, non giri veri.`;
+}
+function solveFixed(seq,c,wetLvl){
+  let rem=c.laps,time=0,xp=0,stints=[],lapIdx=0;
+  for(let i=0;i<seq.length;i++){const t=seq[i];const cap=stintCap(t,c,wetLvl);const l=i===seq.length-1?rem:Math.min(rem,Math.floor(cap));if(l<=0)return null;if(i===seq.length-1&&rem>cap*1.02)return null;time+=l*lapTime(t,c,wetLvl,i>0,lapIdx/c.laps);if(i>0)time+=n(c.track.pitSec);xp+=xpValue(t,l,Math.max(0,c.laps-(lapIdx+l)),c,wetLvl);stints.push({t,laps:l});lapIdx+=l;rem-=l;}
+  if(rem!==0)return null; return {stints,total:time-xp,stops:seq.length-1};
+}
+
+/* ============ EDITOR ============ */
+const SCHEMA={
+ cars:{title:"Classi auto (stat 0–100 dal Handbook; velocità = moltiplicatore del tempo sul giro; consumo/bagnato/fragile 1–5)",cols:[["name","Nome","text"],["top","Top Speed",1],["corner","Cornering",1],["engine","Engine",1],["brake","Braking",1],["light","Lightness",1],["speed","Velocità ×",1],["wear","Consumo",1],["wet","Bagnato",1],["fragile","Fragile",1],["note","Note","text"]]},
+ tracks:{title:"Piste (moltiplicatore usura = quello di Race Details; benzina = % per giro con gomma Standard)",cols:[["name","Nome","text"],["lapSec","Sec/giro",1],["wearMult","Usura ×",1],["fuelLap","Benzina %/giro",1],["lapLen","Lungh. (1–5)",1],["deg","Degrado",1],["power","Rettil.",1],["aero","Carico",1],["overtake","Sorpassi",1],["kerbs","Cordoli",1],["sc","Safety car",1],["pitSec","Sec pit",1],["draft","Scia",1],["street","Cittad. 0/1",1],["note","Note","text"]]},
+ weathers:{title:"Meteo (bagnato 0–5 all'inizio e alla fine; cambio = % gara in cui cambia)",cols:[["name","Nome","text"],["wet","Bagnato inizio",1],["wet2","Bagnato fine",1],["change","Cambio %",1],["wear","Consumo",1],["note","Note","text"]]},
+ tires:{title:"Gomme (ritmo = % sul giro rispetto a Standard, negativo = più veloce)",cols:[["name","Nome","text"],["color","Colore","text"],["pace","Ritmo %",1],["life","Vita giri",1],["fuelMul","Benzina ×",1],["accel","Accel",1],["corner","Corner",1],["dur","Durab.",1],["rain","Rain",1],["wet","Bagnato 1–5",1],["xp","XP extra",1],["boost","Sinergia boost",1],["traffic","Meno usura nel traffico",1],["regen","Recupero ai pit altrui",1],["avail","Disponibile 0/1",1],["note","Note","text"]]},
+ diffs:{title:"Difficoltà CPU (ritmo = % più lenti dei bot rispetto al riferimento; aggressività 1–5)",cols:[["name","Nome","text"],["pace","Ritmo %",1],["agg","Aggressività",1],["note","Note","text"]]},
+ perks:{title:"Upgrade (pesi -1…5: quanto la carta aiuta ogni bisogno; modo = all / fuel / electric)",cols:[["name","Nome","text"],["cat","Categoria","text"],["color","Colore","text"],["mode","Modo","text"],["base","Base",1],["power","Potenza",1],["aero","Aero",1],["grip","Grip",1],["life","Durata",1],["wet","Bagnato",1],["ovt","Sorpasso",1],["def","Difesa",1],["pit","Pit",1],["boost","Boost",1],["note","Note","text"]]},
+};
+function renderEditors(){
+  $("#editors").innerHTML=Object.entries(SCHEMA).map(([key,sc])=>`<details ${key==="tracks"?"open":""}><summary>${sc.title} (${D[key].length})</summary><div class="scroll"><table data-coll="${key}"><tr>${sc.cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr>${D[key].map((row,i)=>`<tr>${sc.cols.map(c=>`<td><input type="${c[2]==="text"?"text":"number"}" ${c[2]!=="text"?'step="any"':""} data-i="${i}" data-f="${c[0]}" value="${esc(row[c[0]]??"")}"></td>`).join("")}<td><button class="btn danger" data-del="${i}" title="Elimina">✕</button></td></tr>`).join("")}</table></div></details>`).join("");
+}
+$("#editors").addEventListener("input",e=>{const inp=e.target;if(!inp.dataset.f)return;const coll=inp.closest("table").dataset.coll;const row=D[coll][+inp.dataset.i];row[inp.dataset.f]=inp.type==="number"?Number(inp.value):inp.value;save();render();});
+$("#editors").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const coll=b.closest("table").dataset.coll;if(D[coll].length<=1){toast("Serve almeno una voce");return;}D[coll].splice(+b.dataset.del,1);save();renderEditors();render();toast("Eliminata");});
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const coll=b.dataset.add;const tpl=JSON.parse(JSON.stringify(D[coll][0]));Object.keys(tpl).forEach(k=>{if(typeof tpl[k]==="number"&&!["lapSec","pitSec","life","pace","change"].includes(k))tpl[k]=3;});tpl.id=coll+"_"+Date.now().toString(36);tpl.name="Nuova voce";tpl.note="";D[coll].push(tpl);save();renderEditors();render();toast("Aggiunta: compila la riga in fondo");document.querySelector(`table[data-coll="${coll}"]`).closest("details").open=true;}));
+$("#btnExport").addEventListener("click",()=>{const t=$("#jsonBox");t.style.display="block";t.value=JSON.stringify(D,null,1);t.select();try{navigator.clipboard.writeText(t.value);toast("JSON copiato negli appunti");}catch(e){toast("JSON pronto nel riquadro");}});
+$("#btnImport").addEventListener("click",()=>{const t=$("#jsonBox");if(t.style.display==="none"){t.style.display="block";t.value="";t.focus();toast("Incolla il JSON e premi di nuovo Importa");return;}try{const o=JSON.parse(t.value);if(!(o.cars&&o.tracks&&o.weathers&&o.tires&&o.perks&&o.diffs))throw 0;D=o;save();renderEditors();render();toast("Dati importati");}catch(e){toast("JSON non valido");}});
+$("#btnReset").addEventListener("click",()=>{D=JSON.parse(JSON.stringify(DEFAULT));try{localStorage.removeItem(KEY);}catch(e){}document.getElementById("dataState").textContent="dati: default";renderEditors();render();toast("Dati ripristinati");});
+
+
+/* ============ LIVE ============ */
+let LV={lap:1,pos:12,tire:"standard",tirePct:100,tireLap:null,fuel:100,fuelLap:null,sc:0,cards:{}};
+const CARD_FX={ // effetto stimato per carta presa
+  engine:{pace:-0.5},drag:{paceStraight:-1.2},grip:{pace:-0.35},turbo:{paceSlow:-0.6},traction:{pace:-0.15},downforce:{paceCorner:-0.5},weight:{pace:-1.0},suspension:{paceCorner:-0.3},
+  tiresave:{life:0.10},pit:{pitSec:-0.10},sensor:{pace:-0.1},cooling:{life:0.04},
+  boostcap:{boost:0.15},boostsector:{boost:0.12},recharge:{boost:0.18},overspeed:{boost:0.12},
+  fuelcap:{fuelRange:0.12},fueleff:{fuelRange:0.10},fuelperf:{boost:0.18},refuel:{pitSec:-0.06},
+  goldendur:{pace:-0.1},xpgain:{}
+};
+function liveMods(c){
+  const m={pace:0,life:1,fuelRange:1,pitSec:1,boost:0};
+  for(const [id,nn] of Object.entries(LV.cards)){ const fx=CARD_FX[id]; if(!fx||!nn) continue;
+    if(fx.pace) m.pace+=fx.pace*nn;
+    if(fx.paceStraight) m.pace+=fx.paceStraight*nn*(n(c.track.power)/5);
+    if(fx.paceCorner) m.pace+=fx.paceCorner*nn*(n(c.track.aero)/5);
+    if(fx.paceSlow) m.pace+=fx.paceSlow*nn*(n(c.track.street)?1:0.5);
+    if(fx.life) m.life*=1+fx.life*nn;
+    if(fx.fuelRange) m.fuelRange*=1+fx.fuelRange*nn;
+    if(fx.pitSec) m.pitSec*=Math.max(0.4,1+fx.pitSec*nn);
+    if(fx.boost) m.boost+=fx.boost*nn;
+  }
+  return m;
+}
+function livePlan(){
+  const car=byId(D.cars,S.car),track0=byId(D.tracks,S.track),w=byId(D.weathers,S.weather),diff=byId(D.diffs,S.diff);
+  const c0=ctx(car,track0,w,diff); const m=liveMods(c0);
+  // pista "virtuale" con gli effetti delle carte prese
+  const track=Object.assign({},track0,{lapSec:n(track0.lapSec)*(1+m.pace/100),pitSec:n(track0.pitSec)*m.pitSec,fuelLap:n(track0.fuelLap)/m.fuelRange,wearMult:(n(track0.wearMult)||1)/m.life});
+  const c=ctx(car,track,w,diff); c.laps=Math.max(1,Math.round(S.laps));
+  const lap=clamp(LV.lap,1,c.laps); const R=c.laps-lap+1;
+  const cur=byId(D.tires,LV.tire);
+  const wet1=n(w.wet),wet2=n(w.wet2),change=n(w.change);
+  const wetNow=(change>0&&lap>Math.round(c.laps*change/100))?wet2:wet1;
+  // autonomia residua della gomma attuale: da HUD se c'è, altrimenti dal modello
+  const wearLap=LV.tireLap>0?LV.tireLap:100/tireLife(cur,c,wetNow);
+  const fuelLap=LV.fuelLap>0?LV.fuelLap/m.fuelRange:(c.fuel?100/fuelRange(cur,c):0);
+  const lapsTire=LV.tirePct/wearLap, lapsFuel=c.fuel&&fuelLap>0?LV.fuel/fuelLap:Infinity;
+  const firstCap=Math.max(0.5,Math.min(lapsTire,lapsFuel));
+  const dryPool=D.tires.filter(t=>n(t.wet)<3), wetPool=D.tires.filter(t=>n(t.wet)>=3);
+  const pool=x=>x>=3?wetPool:(x>0?D.tires:dryPool);
+  let res;
+  if(change>0&&change<100&&wet1!==wet2&&lap<=Math.round(c.laps*change/100)){
+    const l1=Math.round(c.laps*change/100)-lap+1, l2=R-l1;
+    const p1=solve(l1,pool(wet1).concat(pool(wet1).includes(cur)?[]:[cur]),c,wet1,lap-1,false,cur.id,firstCap);
+    const p2=l2>0?solve(l2,pool(wet2),c,wet2,lap-1+l1,false):null;
+    res={stints:[...(p1?p1.stints:[]),...(p2?p2.stints:[])],stops:(p1?p1.stops:0)+(p2?p2.stops:0)+(p2?1:0),total:(p1?p1.total:0)+(p2?p2.total:0)+n(track.pitSec)};
+  } else {
+    const pl=pool(wetNow).includes(cur)?pool(wetNow):pool(wetNow).concat([cur]);
+    res=solve(R,pl,c,wetNow,lap-1,false,cur.id,firstCap);
+  }
+  if(!res) return null;
+  res.c=c; res.m=m; res.firstCap=firstCap; res.lapsTire=lapsTire; res.lapsFuel=lapsFuel; res.wearLap=wearLap; res.fuelLap=fuelLap; res.lap=lap; res.cur=cur; res.wetNow=wetNow;
+  return res;
+}
+function renderLive(){
+  const sel=$("#lvTire"); if(sel.options.length!==D.tires.length){sel.innerHTML=D.tires.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");}
+  sel.value=LV.tire; $("#lvLap").value=LV.lap; $("#lvPos").value=LV.pos; $("#lvTirePct").value=LV.tirePct; $("#lvFuel").value=LV.fuel; $("#lvSC").value=LV.sc;
+  $("#lvTireLap").value=LV.tireLap??""; $("#lvFuelLap").value=LV.fuelLap??"";
+  // cards
+  $("#lvCards").innerHTML=D.perks.filter(k=>!k.mode||k.mode==="all"||(k.mode==="fuel")===(S.boost==="fuel")).map(k=>`<span class="cardbtn" data-card="${k.id}" data-n="${LV.cards[k.id]||0}"><span style="color:${k.color}">●</span>${esc(k.name)} <b>${LV.cards[k.id]||0}</b></span>`).join("");
+  const cats={}; D.perks.forEach(k=>{cats[k.cat]=(cats[k.cat]||0)+(LV.cards[k.id]||0);});
+  const facName={Speed:"Slipstream",Cornering:"Aero Boost",Utility:"Golden Tires",Boosting:"Super Boost",Fuel:"Party Mode",Golden:"tutte le facility"};
+  $("#lvFacilities").innerHTML=`<div class="lbl" style="margin-bottom:6px">Facility (carte per categoria)</div><div class="fac">`+Object.entries(cats).filter(([k])=>k!=="Golden"||cats[k]).map(([k,v])=>`<span>${esc(k)}</span><div class="bar"><i style="width:${Math.min(100,v*12.5)}%"></i></div><span class="mono">${v} · ${esc(facName[k]||"")}</span>`).join("")+`</div><div class="hint" style="margin-top:6px">Tieni 1–2 categorie davanti alle altre: la facility sale con le carte della stessa categoria. Banna (B) la categoria più indietro.</div>`;
+  const p=livePlan();
+  if(!p){$("#lvNow").textContent="—";return;}
+  const c=p.c; const first=p.stints[0]; const nextPit=p.stints.length>1?first.to:null;
+  const lapsLeftNow=Math.floor(p.firstCap);
+  let now;
+  if(LV.sc==1&&nextPit&&nextPit-p.lap<=3) now=`🚨 PIT ORA (safety car): montare ${p.stints[1].t.name}`;
+  else if(nextPit===p.lap) now=`PIT A FINE GIRO → ${p.stints[1].t.name}`;
+  else if(nextPit) now=`Resta fuori: pit al giro ${nextPit} → ${p.stints[1].t.name}`;
+  else now=`Vai fino in fondo su ${first.t.name}`;
+  $("#lvNow").innerHTML=`${now} <small style="font-size:14px;color:var(--muted)">gomma regge ${p.lapsTire.toFixed(1)} g · benzina ${p.lapsFuel===Infinity?"—":p.lapsFuel.toFixed(1)+" g"} · limite ${p.lapsTire<p.lapsFuel?"gomma":"⛽ benzina"}</small>`;
+  $("#lvStintBar").innerHTML=p.stints.map(s=>`<div style="--tc:${s.t.color};flex:${s.laps}">${esc(s.t.name)}<small>${s.laps}g</small></div>`).join("");
+  $("#lvStintTable").innerHTML=`<tr><th>Stint</th><th>Gomma</th><th>Giri</th><th>Pit dopo</th></tr>`+p.stints.map((s,i)=>`<tr><td class="mono">${i+1}</td><td>${tireHTML(s.t)}</td><td class="mono">${s.from}–${s.to} (${s.laps})</td><td class="mono">${i<p.stints.length-1?"giro "+s.to+" (−"+n(c.track.pitSec).toFixed(0)+"s)":"—"}</td></tr>`).join("");
+  const notes=[];
+  const behind=LV.pos>Math.ceil((S.cpu+1)/2);
+  notes.push(`Carte prese: ritmo ${p.m.pace<0?"":"+"}${p.m.pace.toFixed(1)}% sul giro, benzina ×${p.m.fuelRange.toFixed(2)}, gomme ×${p.m.life.toFixed(2)}, pit ×${p.m.pitSec.toFixed(2)}.`);
+  if(p.lapsFuel<p.lapsTire&&c.fuel) notes.push("È la benzina a decidere il pit: le prossime carte Fuel Efficiency/Capacity spostano il pit di un giro ciascuna.");
+  if(LV.tireLap>0||LV.fuelLap>0) notes.push("Stai usando i \"% per lap\" dell'HUD: premi il pulsante di calibrazione per salvarli nei dati della pista.");
+  if(behind) notes.push(`P${LV.pos}: sei nella metà bassa, gomme Fast nel gruppo (XP per sorpasso) e boost W in scia sul rettilineo.`);
+  else notes.push(`P${LV.pos}: sei nella metà alta, difendi con la strategia: pitta un giro prima di chi ti sta dietro (undercut).`);
+  if(LV.tirePct<=wearLapSafe(p)) notes.push("⚠ Gomma sotto un giro di margine: se non pitti adesso, il prossimo giro lo fai a passo di gomma finita.");
+  if(c.fuel&&LV.fuel<=p.fuelLap*1.1) notes.push("⚠ Benzina per meno di un giro: pit obbligato.");
+  $("#lvNotes").innerHTML=notes.map(x=>`<li>${esc(x)}</li>`).join("");
+  // perks now: diminishing returns per carte già prese; XP Gain vale solo presto
+  const ranked=rankPerks(Object.assign({},p,{c,stops:p.stops,stints:p.stints}));
+  const prog=p.lap/c.laps;
+  ranked.forEach(o=>{const nn=LV.cards[o.k.id]||0; o.s2=o.s/(1+0.25*nn); if(o.k.id==="xpgain") o.s2*=Math.max(0.1,1-prog*1.5); if(o.k.id==="pit"&&p.stops===0) o.s2=0.5; if((o.k.id==="fueleff"||o.k.id==="fuelcap")&&p.lapsFuel<p.lapsTire) o.s2*=1.3; const cat=o.k.cat; const cc=D.perks.filter(k=>k.cat===cat).reduce((a,k)=>a+(LV.cards[k.id]||0),0); o.s2*=1+0.04*cc; /* facility momentum */});
+  ranked.sort((a,b)=>b.s2-a.s2); const mx=ranked[0].s2;
+  ranked.forEach(o=>{o.t2=o.s2>=mx*0.8?"S":o.s2>=mx*0.58?"A":o.s2>=mx*0.35?"B":"C";});
+  $("#lvPerkTable").innerHTML=`<tr><th>#</th><th>Tier</th><th>Carta</th><th>Prese</th><th>Valore</th><th>Perché</th></tr>`+ranked.map((o,i)=>`<tr><td class="mono">${i+1}</td><td><span class="tier ${o.t2}">${o.t2}</span></td><td><b style="color:${o.k.color}">●</b> ${esc(o.k.name)}</td><td class="mono">${LV.cards[o.k.id]||0}</td><td><div class="bar"><i style="width:${Math.round(o.s2/mx*100)}%"></i></div></td><td class="hint">${esc(o.reasons.join(", ")||o.k.note||"")}</td></tr>`).join("");
+}
+function wearLapSafe(p){return p.wearLap*1.1;}
+function lvRead(){LV.lap=+$("#lvLap").value||1;LV.pos=+$("#lvPos").value||1;LV.tire=$("#lvTire").value;LV.tirePct=clamp(+$("#lvTirePct").value||0,0,100);LV.fuel=clamp(+$("#lvFuel").value||0,0,100);LV.tireLap=+$("#lvTireLap").value||null;LV.fuelLap=+$("#lvFuelLap").value||null;LV.sc=+$("#lvSC").value||0;renderLive();}
+["lvLap","lvPos","lvTire","lvTirePct","lvTireLap","lvFuel","lvFuelLap","lvSC"].forEach(id=>$("#"+id).addEventListener("input",lvRead));
+$("#lvCards").addEventListener("click",e=>{const b=e.target.closest("[data-card]");if(!b)return;const id=b.dataset.card;LV.cards[id]=(LV.cards[id]||0)+(e.shiftKey?-1:1);if(LV.cards[id]<0)LV.cards[id]=0;renderLive();});
+$("#lvCards").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-card]");if(!b)return;e.preventDefault();const id=b.dataset.card;LV.cards[id]=Math.max(0,(LV.cards[id]||0)-1);renderLive();});
+$("#lvOffer").addEventListener("click",e=>{const b=e.target.closest("[data-take]");if(!b)return;const id=b.dataset.take;LV.cards[id]=(LV.cards[id]||0)+1;$("#lvOffer").innerHTML="";try{fetch("/card",{method:"POST",body:JSON.stringify({id})});}catch(x){}renderLive();toast("Presa: "+id);});
+$("#lvReset").addEventListener("click",()=>{LV={lap:1,pos:S.grid,tire:"standard",tirePct:100,tireLap:null,fuel:100,fuelLap:null,sc:0,cards:{}};renderLive();toast("Live azzerato");});
+$("#lvCalib").addEventListener("click",()=>{
+  const car=byId(D.cars,S.car),track=byId(D.tracks,S.track),w=byId(D.weathers,S.weather),diff=byId(D.diffs,S.diff);const c=ctx(car,track,w,diff);const t=byId(D.tires,LV.tire);let done=[];
+  if(LV.tireLap>0){ // inverti tireLife: life = base/(wearF*wearMod) → base = life*wearF*wearMod
+    const wearF=(n(track.deg)/3)**0.5*(n(car.wear)/3)**0.4*(n(w.wear)/3)**0.4*(n(track.lapLen)/3)**0.3*(n(track.wearMult)||1);
+    const trafficF=(n(t.traffic)>0?1+n(t.traffic)*0.06*c.traffic:1)*(n(t.regen)>0?1+n(t.regen)*0.05*c.traffic:1);
+    t.life=+((100/LV.tireLap)*Math.max(0.2,wearF)*Math.max(0.2,c.wearMod)/trafficF).toFixed(2); done.push(`${t.name}: vita base ${t.life} giri`);
+  }
+  if(LV.fuelLap>0&&c.fuel){ track.fuelLap=+(LV.fuelLap/((n(t.fuelMul)||1)*c.fuelMod*(0.85+n(car.engine)/100*0.3))).toFixed(1); done.push(`${track.name}: benzina ${track.fuelLap}%/giro (Standard)`); }
+  if(!done.length){toast("Inserisci prima i \"% per lap\" dell'HUD");return;}
+  save();renderEditors();render();renderLive();toast("Calibrato: "+done.join(" · "));
+});
+// feed OCR locale (solo quando la pagina gira da localhost)
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
+  setInterval(async()=>{try{const r=await fetch("/state",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    if(j.lap)LV.lap=j.lap;if(j.pos)LV.pos=j.pos;if(j.tire&&D.tires.some(t=>t.id===j.tire))LV.tire=j.tire;if(j.tirePct!=null)LV.tirePct=j.tirePct;if(j.fuel!=null)LV.fuel=j.fuel;if(j.tireLap!=null)LV.tireLap=j.tireLap;if(j.fuelLap!=null)LV.fuelLap=j.fuelLap;if(j.cards&&Object.keys(j.cards).length)LV.cards=Object.assign({},LV.cards,j.cards);if(j.laps){S.laps=j.laps;$("#laps").value=j.laps;}
+    const off=$("#lvOffer");if(j.offered&&j.offered.length&&JSON.stringify(j.offered)!==off.dataset.last){off.dataset.last=JSON.stringify(j.offered);const rk={};[...document.querySelectorAll("#lvPerkTable tr")].slice(1).forEach((r,i)=>{rk[r.children[2].textContent.replace(/^●\s*/,"").trim()]=i+1;});off.innerHTML="<div class=\"lbl\">Carte a schermo — clicca quella che prendi</div>"+j.offered.map(id=>{const k=D.perks.find(p=>p.id===id);if(!k)return "";const r=rk[k.name]||"?";return `<button class="btn ${r===Math.min(...j.offered.map(x=>rk[(D.perks.find(p=>p.id===x)||{}).name]||99))?"primary":""}" data-take="${id}"><b style="color:${k.color}">●</b> ${esc(k.name)} <span class="mono">#${r}</span></button>`;}).join(" ");}
+    $("#lvFeed").textContent="feed OCR: "+new Date().toLocaleTimeString();renderLive();}catch(e){}},1000);
+}
+
+/* ============ UI ============ */
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800);}
+$("#selCar").addEventListener("change",e=>{S.car=e.target.value;render();});
+$("#selTrack").addEventListener("change",e=>{S.track=e.target.value;render();});
+$("#selWeather").addEventListener("change",e=>{S.weather=e.target.value;render();});
+$("#selDiff").addEventListener("change",e=>{S.diff=e.target.value;render();});
+$("#laps").addEventListener("input",e=>{S.laps=clamp(+e.target.value||1,1,200);render();});
+$("#cpu").addEventListener("input",e=>{S.cpu=clamp(+e.target.value||0,0,23);$("#grid").max=S.cpu+1;if(S.grid>S.cpu+1){S.grid=S.cpu+1;$("#grid").value=S.grid;$("#gridV").textContent="P"+S.grid;}render();});
+$("#grid").addEventListener("input",e=>{S.grid=+e.target.value;$("#gridV").textContent="P"+S.grid;render();});
+$("#xp").addEventListener("input",e=>{S.xp=+e.target.value;$("#xpV").textContent=S.xp+"%";render();});
+$("#tw").addEventListener("input",e=>{S.tireWear=+e.target.value;$("#twV").textContent=S.tireWear+"%";render();});
+$("#fc").addEventListener("input",e=>{S.fuelCons=+e.target.value;$("#fcV").textContent=S.fuelCons+"%";render();});
+document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(seg.id==="segBoost")S.boost=b.dataset.v;else if(seg.id==="segStart")S.start=b.dataset.v;else if(seg.id==="segLast"){if(b.dataset.v==="on"){S.grid=S.cpu+1;$("#grid").value=S.grid;$("#gridV").textContent="P"+S.grid;}}else S.assist=b.dataset.v;render();}));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));}));
+$("#grid").max=S.cpu+1;
+try{if(localStorage.getItem(KEY))document.getElementById("dataState").textContent="dati: personalizzati";}catch(e){}
+window.__liveInit=true; renderEditors(); render(); renderLive();
+</script>
+
+</body></html>
